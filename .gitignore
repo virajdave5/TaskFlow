@@ -1,0 +1,17 @@
+# Dependencies
+Frontend/node_modules/
+Backend/.venv/
+**/__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Build files
+Frontend/dist/
+
+# Editor and operating system
+.vscode/
+.DS_Store
