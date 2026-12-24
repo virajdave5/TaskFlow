@@ -1,17 +1,37 @@
-# Dependencies
-Frontend/node_modules/
-Backend/.venv/
-**/__pycache__/
-*.py[cod]
-
-# Environment variables and secrets
+# Secrets and environment files
 .env
 .env.*
 !.env.example
+**/appsettings*.json
+!backend/taskflow-api/appsettings.json
 
-# Build files
-Frontend/dist/
+# Node.js
+**/node_modules/
+**/dist/
+**/.dist/
 
-# Editor and operating system
+# .NET build files
+**/bin/
+**/obj/
+
+# IDE files
+.vs/
 .vscode/
+*.user
+*.suo
+
+# OS files
 .DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Postman local settings
+.postman/
+
+# Old root-level .NET scaffold (actual backend is in backend/taskflow-api)
+/Program.cs
+/Properties/
+/TASKFLO - 2.0.csproj
+/TASKFLO - 2.0.http

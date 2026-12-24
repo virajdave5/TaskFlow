@@ -1,9 +1,15 @@
 
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
 * {
   box-sizing: border-box;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   width: 100%;
   min-height: 100%;
   margin: 0;
@@ -13,6 +19,9 @@ body {
   min-width: 320px;
 }
 
-button, input {
+button,
+input,
+textarea,
+select {
   font-family: inherit;
 }
