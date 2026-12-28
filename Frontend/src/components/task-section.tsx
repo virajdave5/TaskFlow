@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Plus, Trash2, X, Check } from "lucide-react";
 
@@ -52,7 +51,8 @@ function TaskSection({
   const dateLimits = getTaskDateLimits();
 
   const sectionTasks = tasks.filter((task) => {
-    if (taskIds && !taskIds.includes(task.id)) return false;
+    // Explicit IDs (Calendar) can include list and project tasks.
+    if (taskIds) return taskIds.includes(task.id);
 
     if (projectId) {
       return task.projectId === projectId && task.listId === null;
