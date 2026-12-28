@@ -1,4 +1,3 @@
-
 import { createContext } from "react";
 import type { Project } from "../types/project";
 import type { TaskList } from "../types/tasklist";
@@ -9,11 +8,11 @@ export interface AppDataContextType {
   lists: TaskList[];
   tasks: Task[];
 
-  addProject: (project: Project) => Promise<void>;
+  addProject: (project: Project) => Promise<Project>;
   updateProject: (project: Project) => Promise<void>;
   deleteProject: (projectId: string) => Promise<void>;
 
-  addList: (list: TaskList) => Promise<void>;
+  addList: (list: TaskList) => Promise<TaskList>;
   updateList: (list: TaskList) => Promise<void>;
   deleteList: (listId: string) => Promise<void>;
 

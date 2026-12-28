@@ -14,40 +14,45 @@ interface SidebarProps {
   onSectionChange: (section: Section) => void;
 }
 
-const navigationItems = [
-  { label: "All", icon: LayoutDashboard },
-  { label: "Today", icon: CalendarDays },
-  { label: "Deadline", icon: CalendarClock },
-  { label: "Lists", icon: List },
-  { label: "Projects", icon: FolderKanban },
-] as const;
+const navigationItems: {
+  label: string;
+  section: Section;
+  icon: typeof LayoutDashboard;
+}[] = [
+  { label: "Tasks", section: "All", icon: LayoutDashboard },
+  { label: "Today", section: "Today", icon: CalendarDays },
+  { label: "Deadline", section: "Deadline", icon: CalendarClock },
+  { label: "Lists", section: "Lists", icon: List },
+  { label: "Projects", section: "Projects", icon: FolderKanban },
+];
 
 function Sidebar({
   activeSection,
   onSectionChange,
 }: SidebarProps) {
   return (
-    <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-gray-200 bg-white p-5 transition-colors duration-200 dark:border-gray-800 dark:bg-gray-950">
-      <h1 className="mb-10 text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
-        TaskFlow<span className="text-gray-400 dark:text-gray-600">.</span>
+    <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-stone-200 bg-[#faf9f6] p-6 transition-colors duration-200 dark:border-stone-800 dark:bg-stone-950">
+      <h1 className="mb-12 text-3xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">
+        TaskFlow<span className="text-stone-400">.</span>
       </h1>
 
       <nav className="flex flex-col gap-2">
         {navigationItems.map((item) => {
           const Icon = item.icon;
-          const isActive = activeSection === item.label;
+          const isActive = activeSection === item.section;
 
           return (
             <button
-              key={item.label}
-              onClick={() => onSectionChange(item.label)}
-              className={`flex items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium transition-all duration-200 ${
+              key={item.section}
+              type="button"
+              onClick={() => onSectionChange(item.section)}
+              className={`flex items-center gap-4 rounded-xl px-4 py-3.5 text-left text-base font-medium transition-all duration-200 ${
                 isActive
-                  ? "bg-gray-100 text-gray-900 dark:bg-gray-800 dark:text-white"
-                  : "text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-gray-100"
+                  ? "bg-stone-200/80 text-stone-900 dark:bg-stone-800 dark:text-white"
+                  : "text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-stone-900 dark:hover:text-stone-100"
               }`}
             >
-              <Icon size={19} strokeWidth={1.8} />
+              <Icon size={21} strokeWidth={1.8} />
               {item.label}
             </button>
           );

@@ -1,6 +1,11 @@
 
 import { useState } from "react";
 import type { Task, TaskPriority } from "../types/task";
+import {
+  getTaskDateLimits,
+  isWithinTaskDateLimits,
+  toDateTimeLocal,
+} from "../utils/task-date-limits";
 
 interface TaskFormProps {
   initialTask?: Task;
@@ -20,17 +25,52 @@ function TaskForm({
   onCancel,
 }: TaskFormProps) {
   const [title, setTitle] = useState(initialTask?.title ?? "");
-  const [description, setDescription] = useState(initialTask?.description ?? "");
+  const [description, setDescription] = useState(
+    initialTask?.description ?? ""
+  );
   const [priority, setPriority] = useState<TaskPriority>(
     initialTask?.priority ?? "Medium"
   );
-  const [reminder, setReminder] = useState(initialTask?.reminder ?? "");
-  const [deadline, setDeadline] = useState(initialTask?.deadline ?? "");
+  const [reminder, setReminder] = useState(
+    toDateTimeLocal(initialTask?.reminder)
+  );
+  const [deadline, setDeadline] = useState(
+    toDateTimeLocal(initialTask?.deadline)
+  );
+  const [dateError, setDateError] = useState("");
+
+  const dateLimits = getTaskDateLimits();
+
+  const inputStyles =
+    "mt-2 w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base text-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-stone-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-stone-400";
+
+  const labelStyles =
+    "block text-base font-medium text-stone-700 dark:text-stone-300";
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!title.trim()) return;
+
+    const originalReminder = toDateTimeLocal(initialTask?.reminder);
+    const originalDeadline = toDateTimeLocal(initialTask?.deadline);
+
+    const reminderValid =
+      !reminder ||
+      reminder === originalReminder ||
+      isWithinTaskDateLimits(reminder, dateLimits.min, dateLimits.max);
+
+    const deadlineValid =
+      !deadline ||
+      deadline === originalDeadline ||
+      isWithinTaskDateLimits(deadline, dateLimits.min, dateLimits.max);
+
+    if (!reminderValid || !deadlineValid) {
+      setDateError("Choose a date from today up to one year ahead.");
+      return;
+    }
+
+    setDateError("");
 
     onSave(
       title.trim(),
@@ -41,101 +81,114 @@ function TaskForm({
     );
   }
 
-  const inputStyles =
-    "mt-2 w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500 dark:focus:border-gray-400";
-
-  const labelStyles =
-    "block text-sm font-medium text-gray-700 dark:text-gray-300";
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-lg rounded-2xl border border-gray-100 bg-white p-6 shadow-xl dark:border-gray-800 dark:bg-gray-900"
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-stone-200 bg-[#faf9f6] p-7 shadow-2xl dark:border-stone-700 dark:bg-stone-900"
       >
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-          {initialTask ? "Edit task" : "Create task"}
+        <h2 className="text-2xl font-semibold text-stone-900 dark:text-stone-100">
+          {initialTask ? "Edit Task" : "Create Task"}
         </h2>
 
-        <label className={`${labelStyles} mt-6`}>
-          Task title
-        </label>
+        <div className="mt-6">
+          <label className={labelStyles}>Task title</label>
+          <input
+            autoFocus
+            required
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder="What needs to be done?"
+            className={inputStyles}
+          />
+        </div>
 
-        <input
-          autoFocus
-          required
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          placeholder="What needs to be done?"
-          className={inputStyles}
-        />
+        <div className="mt-5">
+          <label className={labelStyles}>Description</label>
+          <textarea
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder="Add task details..."
+            rows={3}
+            className={`${inputStyles} resize-none`}
+          />
+        </div>
 
-        <label className={`${labelStyles} mt-5`}>
-          Description
-        </label>
+        <div className="mt-5">
+          <label className={labelStyles}>Priority</label>
+          <select
+            value={priority}
+            onChange={(event) =>
+              setPriority(event.target.value as TaskPriority)
+            }
+            className={inputStyles}
+          >
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+          </select>
+        </div>
 
-        <textarea
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          placeholder="Add task details..."
-          rows={3}
-          className={`${inputStyles} resize-none`}
-        />
-
-        <label className={`${labelStyles} mt-5`}>
-          Priority
-        </label>
-
-        <select
-          value={priority}
-          onChange={(event) => setPriority(event.target.value as TaskPriority)}
-          className={inputStyles}
-        >
-          <option value="Low">Low</option>
-          <option value="Medium">Medium</option>
-          <option value="High">High</option>
-        </select>
-
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
-            <label className={labelStyles}>
-              Reminder
-            </label>
+            <label className={labelStyles}>Reminder</label>
             <input
               type="datetime-local"
+              min={dateLimits.min}
+              max={dateLimits.max}
               value={reminder}
-              onChange={(event) => setReminder(event.target.value)}
+              onChange={(event) => {
+                setReminder(event.target.value);
+                setDateError("");
+              }}
               className={`${inputStyles} px-3`}
             />
           </div>
 
           <div>
-            <label className={labelStyles}>
-              Deadline
-            </label>
+            <label className={labelStyles}>Deadline</label>
             <input
               type="datetime-local"
+              min={dateLimits.min}
+              max={dateLimits.max}
               value={deadline}
-              onChange={(event) => setDeadline(event.target.value)}
+              onChange={(event) => {
+                setDeadline(event.target.value);
+                setDateError("");
+              }}
               className={`${inputStyles} px-3`}
             />
           </div>
         </div>
 
-        <div className="mt-7 flex justify-end gap-3">
+        <p className="mt-3 text-sm text-stone-500 dark:text-stone-400">
+          Select dates from today up to one year ahead.
+        </p>
+
+        {dateError && (
+          <p
+            role="alert"
+            className="mt-3 text-sm font-medium text-red-600 dark:text-red-400"
+          >
+            {dateError}
+          </p>
+        )}
+
+        <div className="mt-8 flex justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg px-4 py-2.5 text-sm text-gray-600 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+            className="rounded-xl border border-stone-200 px-5 py-3 text-base text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
           >
             Cancel
           </button>
 
           <button
             type="submit"
-            className="rounded-lg bg-gray-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-gray-700 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-300"
+            disabled={!title.trim()}
+            className="rounded-xl bg-stone-900 px-6 py-3 text-base font-medium text-white transition-colors hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
           >
-            Save task
+            Save Task
           </button>
         </div>
       </form>

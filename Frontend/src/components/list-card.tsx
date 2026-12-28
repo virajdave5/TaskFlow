@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { ChevronDown, MoreHorizontal } from "lucide-react";
+import { ChevronDown, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import type { TaskList } from "../types/tasklist";
 
 interface ListCardProps {
@@ -19,45 +19,75 @@ function ListCard({
   onDelete,
 }: ListCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  function handleRename() {
+    setIsMenuOpen(false);
+    onRename(list);
+  }
+
+  function handleDelete() {
+    setIsMenuOpen(false);
+    onDelete(list.id);
+  }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white transition-colors duration-200 dark:border-gray-700 dark:bg-gray-900">
-      <div className="flex items-center justify-between bg-white p-4 transition-colors dark:bg-gray-900">
+    <div className="overflow-visible rounded-2xl border border-stone-200 bg-white transition-colors duration-200 dark:border-stone-700 dark:bg-stone-900">
+      <div className="flex items-center justify-between gap-3 p-5">
         <button
+          type="button"
           onClick={() => setIsExpanded((current) => !current)}
+          aria-expanded={isExpanded}
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
           <ChevronDown
-            size={18}
-            className={`shrink-0 text-gray-500 transition-transform duration-300 dark:text-gray-400 ${
+            size={20}
+            className={`shrink-0 text-stone-500 transition-transform duration-300 dark:text-stone-400 ${
               isExpanded ? "" : "-rotate-90"
             }`}
           />
 
-          <span className="truncate font-medium text-gray-900 dark:text-gray-100">
+          <span className="truncate text-base font-semibold text-stone-900 dark:text-stone-100">
             {list.name}
           </span>
 
-          <span className="text-xs text-gray-400 dark:text-gray-500">
+          <span className="shrink-0 rounded-full bg-stone-100 px-2.5 py-1 text-sm text-stone-500 dark:bg-stone-800 dark:text-stone-400">
             {taskCount}
           </span>
         </button>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="relative shrink-0">
           <button
-            onClick={() => onRename(list)}
-            className="rounded-md px-2 py-1 text-xs text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
+            type="button"
+            onClick={() => setIsMenuOpen((current) => !current)}
+            aria-label="List options"
+            aria-expanded={isMenuOpen}
+            className="rounded-lg p-2 text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-800 dark:hover:bg-stone-800 dark:hover:text-stone-100"
           >
-            Rename
+            <MoreHorizontal size={21} />
           </button>
 
-          <button
-            onClick={() => onDelete(list.id)}
-            className="rounded-md p-2 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-gray-500 dark:hover:bg-red-950/40 dark:hover:text-red-400"
-            aria-label="Delete list"
-          >
-            <MoreHorizontal size={18} />
-          </button>
+          {isMenuOpen && (
+            <div className="absolute right-0 top-full z-20 mt-2 w-40 overflow-hidden rounded-xl border border-stone-200 bg-white py-1 shadow-lg dark:border-stone-700 dark:bg-stone-900">
+              <button
+                type="button"
+                onClick={handleRename}
+                className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-stone-700 transition-colors hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-800"
+              >
+                <Pencil size={16} />
+                Rename
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+              >
+                <Trash2 size={16} />
+                Delete
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -67,7 +97,7 @@ function ListCard({
         }`}
       >
         <div className="overflow-hidden">
-          <div className="border-t border-gray-100 bg-white px-5 py-3 dark:border-gray-700 dark:bg-gray-950">
+          <div className="border-t border-stone-100 bg-[#faf9f6] px-5 py-4 dark:border-stone-800 dark:bg-stone-950">
             {children}
           </div>
         </div>

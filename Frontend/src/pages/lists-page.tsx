@@ -9,27 +9,14 @@ import ListCard from "../components/list-card";
 import ListForm from "../components/list-form";
 import TaskSection from "../components/task-section";
 
-function ListsPage() {
-  const { lists, tasks, addList, updateList, deleteList } = useAppData();
+interface ListsPageProps {
+  onCreateOpen?: () => void;
+}
+
+function ListsPage({ onCreateOpen }: ListsPageProps) {
+  const { lists, tasks, updateList, deleteList } = useAppData();
 
   const [editingList, setEditingList] = useState<TaskList | null>(null);
-  const [isCreateFormOpen, setIsCreateFormOpen] = useState(false);
-
-  function handleCreateList(name: string) {
-    if (!name.trim()) return;
-
-    const now = new Date().toISOString();
-
-    const newList: TaskList = {
-      id: crypto.randomUUID(),
-      name: name.trim(),
-      createdAt: now,
-      updatedAt: now,
-    };
-
-    addList(newList);
-    setIsCreateFormOpen(false);
-  }
 
   function handleRename(name: string) {
     if (!editingList || !name.trim()) return;
@@ -57,51 +44,57 @@ function ListsPage() {
   }
 
   return (
-    <section className="mt-10">
-      <div className="mb-7 flex items-center justify-between">
+    <section className="mt-10 w-full">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+          <h3 className="text-2xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">
             Your Lists
           </h3>
 
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Manage your independent lists and their tasks.
+          <p className="mt-2 text-base text-stone-500 dark:text-stone-400">
+            Manage your lists and their tasks.
           </p>
         </div>
 
         <button
-          onClick={() => setIsCreateFormOpen(true)}
-          className="flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-gray-700 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-300"
+          type="button"
+          onClick={onCreateOpen}
+          className="flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-3 text-base font-medium text-white transition-all duration-200 hover:bg-stone-700 active:scale-95 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
         >
-          <Plus size={17} />
+          <Plus size={19} />
           New List
         </button>
       </div>
 
       {lists.length === 0 ? (
-        <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 bg-white text-center dark:border-gray-700 dark:bg-gray-900">
-          <div className="mb-4 rounded-full bg-gray-100 p-4 dark:bg-gray-800">
-            <FolderOpen size={28} className="text-gray-500 dark:text-gray-400" />
+        <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-white px-6 text-center dark:border-stone-700 dark:bg-stone-900">
+          <div className="mb-5 rounded-2xl bg-stone-100 p-5 dark:bg-stone-800">
+            <FolderOpen
+              size={32}
+              strokeWidth={1.6}
+              className="text-stone-500 dark:text-stone-400"
+            />
           </div>
 
-          <h4 className="font-semibold text-gray-900 dark:text-gray-100">
+          <h4 className="text-xl font-semibold text-stone-900 dark:text-stone-100">
             No lists yet
           </h4>
 
-          <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+          <p className="mt-2 text-base text-stone-500 dark:text-stone-400">
             Create your first list to get started.
           </p>
 
           <button
-            onClick={() => setIsCreateFormOpen(true)}
-            className="mt-5 flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-300"
+            type="button"
+            onClick={onCreateOpen}
+            className="mt-6 flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-3 text-base font-medium text-white transition-colors hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
           >
-            <Plus size={16} />
+            <Plus size={18} />
             Create List
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {lists.map((list) => {
             const taskCount = tasks.filter(
               (task) => task.listId === list.id
@@ -115,18 +108,14 @@ function ListsPage() {
                 onRename={setEditingList}
                 onDelete={handleDelete}
               >
-                <TaskSection listId={list.id} />
+                <TaskSection
+                  listId={list.id}
+                  onCreateOpen={onCreateOpen}
+                />
               </ListCard>
             );
           })}
         </div>
-      )}
-
-      {isCreateFormOpen && (
-        <ListForm
-          onSave={handleCreateList}
-          onCancel={() => setIsCreateFormOpen(false)}
-        />
       )}
 
       {editingList && (

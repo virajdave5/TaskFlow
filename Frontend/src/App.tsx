@@ -1,29 +1,23 @@
 
 import { useState, useEffect } from "react";
-
 import {
   Plus,
-  CheckSquare,
-  List,
-  FolderKanban,
-  X,
   UserCircle,
   Sun,
   Moon,
   LogOut,
   ChevronRight,
+  X,
 } from "lucide-react";
 
 import Sidebar from "./components/sidebar";
 import Workspace from "./components/workspace";
-import TaskForm from "./components/task-form";
-import ListForm from "./components/list-form";
-import ProjectForm from "./components/ProjectForm";
+import CreateModal from "./components/create-modal";
 
 import AuthPage from "./pages/auth-page";
 
 import type { Section } from "./types/navigation";
-import type { TaskPriority } from "./types/task";
+import type { Task, TaskPriority } from "./types/task";
 import type { TaskList } from "./types/tasklist";
 import type { Project } from "./types/project";
 
@@ -40,145 +34,12 @@ import type { AuthUser } from "./services/auth-service";
 
 type Theme = "light" | "dark";
 
-function GlobalCreateButton() {
-  const { addTask, addList, addProject } = useAppData();
-
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [activeForm, setActiveForm] = useState<
-    "task" | "list" | "project" | null
-  >(null);
-
-  function closeForm() {
-    setActiveForm(null);
-    setIsMenuOpen(false);
-  }
-
-  function handleCreateTask(
-    title: string,
-    description: string,
-    priority: TaskPriority,
-    reminder: string | null,
-    deadline: string | null
-  ) {
-    const now = new Date().toISOString();
-
-    const newTask = {
-      id: crypto.randomUUID(),
-      projectId: null,
-      listId: null,
-      title: title.trim(),
-      description: description.trim(),
-      priority,
-      status: "Todo" as const,
-      reminder,
-      deadline,
-      completedAt: null,
-      createdAt: now,
-      updatedAt: now,
-    };
-
-    addTask(newTask);
-    closeForm();
-  }
-
-  function handleCreateList(name: string) {
-    if (!name.trim()) return;
-
-    const now = new Date().toISOString();
-
-    const newList: TaskList = {
-      id: crypto.randomUUID(),
-      name: name.trim(),
-      createdAt: now,
-      updatedAt: now,
-    };
-
-    addList(newList);
-    closeForm();
-  }
-
-  function handleCreateProject(name: string, description: string) {
-    if (!name.trim()) return;
-
-    const now = new Date().toISOString();
-
-    const newProject: Project = {
-      id: crypto.randomUUID(),
-      name: name.trim(),
-      description: description.trim(),
-      createdAt: now,
-      updatedAt: now,
-    };
-
-    addProject(newProject);
-    closeForm();
-  }
-
-  const menuItemStyles =
-    "flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800";
-
-  return (
-    <>
-      <div className="fixed bottom-6 right-6 z-40">
-        <button
-          onClick={() => setIsMenuOpen((current) => !current)}
-          aria-label={isMenuOpen ? "Close create menu" : "Create new"}
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-gray-900 text-white shadow-lg transition hover:scale-105 hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
-        >
-          {isMenuOpen ? <X size={24} /> : <Plus size={26} />}
-        </button>
-
-        {isMenuOpen && (
-          <div className="absolute bottom-16 right-0 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white p-2 shadow-xl dark:border-gray-700 dark:bg-gray-900">
-            <button
-              onClick={() => {
-                setActiveForm("task");
-                setIsMenuOpen(false);
-              }}
-              className={menuItemStyles}
-            >
-              <CheckSquare size={18} />
-              New Individual Task
-            </button>
-
-            <button
-              onClick={() => {
-                setActiveForm("list");
-                setIsMenuOpen(false);
-              }}
-              className={menuItemStyles}
-            >
-              <List size={18} />
-              New Independent List
-            </button>
-
-            <button
-              onClick={() => {
-                setActiveForm("project");
-                setIsMenuOpen(false);
-              }}
-              className={menuItemStyles}
-            >
-              <FolderKanban size={18} />
-              New Project
-            </button>
-          </div>
-        )}
-      </div>
-
-      {activeForm === "task" && (
-        <TaskForm onSave={handleCreateTask} onCancel={closeForm} />
-      )}
-
-      {activeForm === "list" && (
-        <ListForm onSave={handleCreateList} onCancel={closeForm} />
-      )}
-
-      {activeForm === "project" && (
-        <ProjectForm onSave={handleCreateProject} onCancel={closeForm} />
-      )}
-    </>
-  );
+interface TaskDraft {
+  title: string;
+  description: string;
+  priority: TaskPriority;
+  reminder: string | null;
+  deadline: string | null;
 }
 
 function AccountMenu({
@@ -281,7 +142,7 @@ function AccountMenu({
       </div>
 
       {showLogoutConfirmation && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-xl border border-gray-100 bg-white p-6 shadow-xl dark:border-gray-700 dark:bg-gray-900">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
               Confirm Logout
@@ -313,10 +174,158 @@ function AccountMenu({
   );
 }
 
-function AppContent() {
-  const [activeSection, setActiveSection] = useState<Section>("All");
-  const [theme, setTheme] = useState<Theme>("light");
+function AppShell({
+  theme,
+  setTheme,
+  onLogout,
+}: {
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+  onLogout: () => void;
+}) {
+  const { addTask, addList, addProject } = useAppData();
 
+  const [activeSection, setActiveSection] = useState<Section>("All");
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+
+  function createTaskRecord(
+    draft: TaskDraft,
+    parent: { listId?: string | null; projectId?: string | null } = {}
+  ): Task {
+    const now = new Date().toISOString();
+
+    return {
+      id: crypto.randomUUID(),
+      projectId: parent.projectId ?? null,
+      listId: parent.listId ?? null,
+      title: draft.title.trim(),
+      description: draft.description.trim(),
+      priority: draft.priority,
+      status: "Todo",
+      reminder: draft.reminder
+        ? new Date(draft.reminder).toISOString()
+        : null,
+      deadline: draft.deadline
+        ? new Date(draft.deadline).toISOString()
+        : null,
+      completedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
+  async function handleCreateTask(draft: TaskDraft) {
+    if (!draft.title.trim()) return;
+
+    await addTask(createTaskRecord(draft));
+    setIsCreateModalOpen(false);
+  }
+
+  async function handleCreateList(
+    name: string,
+    tasks: TaskDraft[]
+  ) {
+    if (!name.trim()) return;
+
+    const now = new Date().toISOString();
+
+    const newList: TaskList = {
+      id: crypto.randomUUID(),
+      name: name.trim(),
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    await addList(newList);
+
+    for (const draft of tasks) {
+      if (!draft.title.trim()) continue;
+      await addTask(
+        createTaskRecord(draft, { listId: newList.id })
+      );
+    }
+
+    setIsCreateModalOpen(false);
+  }
+
+  async function handleCreateProject(
+    name: string,
+    description: string,
+    tasks: TaskDraft[]
+  ) {
+    if (!name.trim()) return;
+
+    const now = new Date().toISOString();
+
+    const newProject: Project = {
+      id: crypto.randomUUID(),
+      name: name.trim(),
+      description: description.trim(),
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    await addProject(newProject);
+
+    for (const draft of tasks) {
+      if (!draft.title.trim()) continue;
+      await addTask(
+        createTaskRecord(draft, { projectId: newProject.id })
+      );
+    }
+
+    setIsCreateModalOpen(false);
+  }
+
+  return (
+    <div
+      className={`flex min-h-screen ${
+        theme === "dark"
+          ? "dark bg-gray-950 text-gray-100"
+          : "bg-gray-50 text-gray-900"
+      }`}
+    >
+      <Sidebar
+        activeSection={activeSection}
+        onSectionChange={setActiveSection}
+      />
+
+      <Workspace
+        activeSection={activeSection}
+        onCreateOpen={() => setIsCreateModalOpen(true)}
+      />
+
+      <AccountMenu
+        theme={theme}
+        onThemeChange={setTheme}
+        onLogout={onLogout}
+      />
+
+      <div className="fixed bottom-6 right-6 z-40">
+        <button
+          type="button"
+          onClick={() => setIsCreateModalOpen(true)}
+          aria-label="Create new"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-stone-900 text-white shadow-lg transition duration-200 hover:scale-105 hover:bg-stone-700 active:scale-95 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+        >
+          {isCreateModalOpen ? <X size={24} /> : <Plus size={26} />}
+        </button>
+      </div>
+
+      {isCreateModalOpen && (
+        <CreateModal
+          onClose={() => setIsCreateModalOpen(false)}
+          onCreateTask={handleCreateTask}
+          onCreateList={handleCreateList}
+          onCreateProject={handleCreateProject}
+        />
+      )}
+    </div>
+  );
+}
+
+function AppContent() {
+  const [theme, setTheme] = useState<Theme>("light");
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
@@ -369,28 +378,11 @@ function AppContent() {
 
   return (
     <AppDataProvider>
-      <div
-        className={`flex min-h-screen ${
-          theme === "dark"
-            ? "dark bg-gray-950 text-gray-100"
-            : "bg-gray-50 text-gray-900"
-        }`}
-      >
-        <Sidebar
-          activeSection={activeSection}
-          onSectionChange={setActiveSection}
-        />
-
-        <Workspace activeSection={activeSection} />
-
-        <AccountMenu
-          theme={theme}
-          onThemeChange={setTheme}
-          onLogout={handleLogout}
-        />
-
-        {activeSection !== "Lists" && <GlobalCreateButton />}
-      </div>
+      <AppShell
+        theme={theme}
+        setTheme={setTheme}
+        onLogout={handleLogout}
+      />
     </AppDataProvider>
   );
 }

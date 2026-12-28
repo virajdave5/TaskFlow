@@ -108,7 +108,7 @@ export function AppDataProvider({
 
   // PROJECTS
 
-  const addProject = async (project: Project) => {
+  const addProject = async (project: Project): Promise<Project> => {
     try {
       const created = await apiRequest<Project>("/api/projects", {
         method: "POST",
@@ -119,8 +119,11 @@ export function AppDataProvider({
       });
 
       setProjects((current) => [...current, created]);
+
+      return created;
     } catch (error) {
       console.error("Failed to create project:", error);
+      throw error;
     }
   };
 
@@ -169,9 +172,9 @@ export function AppDataProvider({
     }
   };
 
-  // INDEPENDENT LISTS
+  // LISTS
 
-  const addList = async (list: TaskList) => {
+  const addList = async (list: TaskList): Promise<TaskList> => {
     try {
       const created = await apiRequest<TaskList>("/api/task-lists", {
         method: "POST",
@@ -179,8 +182,11 @@ export function AppDataProvider({
       });
 
       setLists((current) => [...current, created]);
+
+      return created;
     } catch (error) {
       console.error("Failed to create list:", error);
+      throw error;
     }
   };
 

@@ -1,5 +1,5 @@
-
 import { useState } from "react";
+import type { FormEvent } from "react";
 import type { Project } from "../types/project";
 
 interface ProjectFormProps {
@@ -18,65 +18,88 @@ function ProjectForm({
     initialProject?.description ?? ""
   );
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!name.trim()) return;
+    const trimmedName = name.trim();
+    if (!trimmedName) return;
 
-    onSave(name.trim(), description.trim());
+    onSave(trimmedName, description.trim());
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/40 p-4 backdrop-blur-sm"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onCancel();
+      }}
+    >
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-gray-900"
+        className="w-full max-w-lg rounded-2xl border border-stone-200 bg-[#faf9f6] p-7 shadow-2xl dark:border-stone-700 dark:bg-stone-900"
       >
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+        <h2 className="text-2xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">
           {initialProject ? "Edit project" : "Create project"}
         </h2>
 
-        <div className="mt-6">
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <p className="mt-2 text-base text-stone-500 dark:text-stone-400">
+          {initialProject
+            ? "Update your project details."
+            : "Give your project a name and description."}
+        </p>
+
+        <div className="mt-7">
+          <label
+            htmlFor="project-name"
+            className="block text-base font-medium text-stone-700 dark:text-stone-300"
+          >
             Project name
           </label>
 
           <input
+            id="project-name"
             autoFocus
             required
+            maxLength={100}
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder="Enter project name"
-            className="mt-2 w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-500 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-600 dark:focus:border-gray-400"
+            className="mt-2 w-full rounded-xl border border-stone-300 bg-white px-4 py-3.5 text-base text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-stone-500 focus:ring-2 focus:ring-stone-200 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100 dark:placeholder:text-stone-600 dark:focus:border-stone-400 dark:focus:ring-stone-800"
           />
         </div>
 
-        <div className="mt-5">
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <div className="mt-6">
+          <label
+            htmlFor="project-description"
+            className="block text-base font-medium text-stone-700 dark:text-stone-300"
+          >
             Description
           </label>
 
           <textarea
+            id="project-description"
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             placeholder="Describe your project..."
             rows={4}
-            className="mt-2 w-full resize-none rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-500 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-600 dark:focus:border-gray-400"
+            maxLength={500}
+            className="mt-2 w-full resize-none rounded-xl border border-stone-300 bg-white px-4 py-3.5 text-base leading-7 text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-stone-500 focus:ring-2 focus:ring-stone-200 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100 dark:placeholder:text-stone-600 dark:focus:border-stone-400 dark:focus:ring-stone-800"
           />
         </div>
 
-        <div className="mt-7 flex justify-end gap-3">
+        <div className="mt-8 flex justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+            className="rounded-xl px-5 py-3 text-base font-medium text-stone-600 transition hover:bg-stone-200/70 dark:text-stone-300 dark:hover:bg-stone-800"
           >
             Cancel
           </button>
 
           <button
             type="submit"
-            className="rounded-lg bg-gray-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-gray-700 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-300"
+            disabled={!name.trim()}
+            className="rounded-xl bg-stone-900 px-6 py-3 text-base font-medium text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
           >
             {initialProject ? "Save changes" : "Create project"}
           </button>
