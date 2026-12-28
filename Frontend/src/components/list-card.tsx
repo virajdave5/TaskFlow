@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { ChevronDown, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { ChevronDown, MoreHorizontal, Trash2 } from "lucide-react";
 import type { TaskList } from "../types/tasklist";
 
 interface ListCardProps {
@@ -74,7 +74,6 @@ function ListCard({
                 onClick={handleRename}
                 className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-stone-700 transition-colors hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-800"
               >
-                <Pencil size={16} />
                 Rename
               </button>
 
@@ -97,7 +96,7 @@ function ListCard({
         }`}
       >
         <div className="overflow-hidden">
-          <div className="border-t border-stone-100 bg-[#faf9f6] px-5 py-4 dark:border-stone-800 dark:bg-stone-950">
+          <div className="border-t border-stone-100 bg-[#f7fbff] px-5 py-4 dark:border-stone-800 dark:bg-stone-950">
             {children}
           </div>
         </div>

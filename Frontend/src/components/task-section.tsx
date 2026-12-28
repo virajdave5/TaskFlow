@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Pencil, Trash2, X, Check, Plus } from "lucide-react";
+import { Plus, Trash2, X, Check } from "lucide-react";
 
 import type { Task, TaskPriority } from "../types/task";
 import { useAppData } from "../services/app-data-hooks";
@@ -13,45 +13,133 @@ import {
 interface TaskSectionProps {
   listId?: string | null;
   projectId?: string | null;
-  onCreateOpen?: () => void;
+  taskIds?: string[];
+  onCreateOpen?: (
+    parent?: { listId?: string | null; projectId?: string | null },
+    initialDeadline?: string | null
+  ) => void;
+  priorityFilter?: string;
+  completionFilter?: string;
+  deadlineFilter?: string;
+  search?: string;
+  showCreateButton?: boolean;
 }
 
 function TaskSection({
   listId = null,
   projectId = null,
+  taskIds,
   onCreateOpen,
+  priorityFilter = "Any priority",
+  completionFilter = "All tasks",
+  deadlineFilter = "Any deadline",
+  search = "",
+  showCreateButton = true,
 }: TaskSectionProps) {
-  const { tasks, updateTask, deleteTask } = useAppData();
+  const { tasks, addTask, updateTask, deleteTask } = useAppData();
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [priority, setPriority] = useState<TaskPriority>("Medium");
+  const [priority, setPriority] = useState<TaskPriority>("No Priority");
   const [reminder, setReminder] = useState("");
   const [deadline, setDeadline] = useState("");
   const [showCompleted, setShowCompleted] = useState(false);
   const [dateError, setDateError] = useState("");
+  const [now] = useState(() => Date.now());
 
   const dateLimits = getTaskDateLimits();
 
-  const sectionTasks = tasks.filter((task) =>
-    projectId
-      ? task.projectId === projectId && task.listId === null
-      : task.listId === listId && task.projectId === null
+  const sectionTasks = tasks.filter((task) => {
+    if (taskIds && !taskIds.includes(task.id)) return false;
+
+    if (projectId) {
+      return task.projectId === projectId && task.listId === null;
+    }
+
+    return task.listId === listId && task.projectId === null;
+  });
+
+  const filteredTasks = sectionTasks.filter((task) => {
+    const term = search.trim().toLowerCase();
+
+    if (
+      term &&
+      !task.title.toLowerCase().includes(term) &&
+      !task.description.toLowerCase().includes(term)
+    ) {
+      return false;
+    }
+
+    if (
+      priorityFilter !== "Any priority" &&
+      task.priority !== priorityFilter
+    ) {
+      return false;
+    }
+
+    if (completionFilter === "Open tasks" && task.status !== "Todo") {
+      return false;
+    }
+
+    if (
+      completionFilter === "Completed" &&
+      task.status !== "Completed"
+    ) {
+      return false;
+    }
+
+    const overdue =
+      task.status === "Todo" &&
+      !!task.deadline &&
+      new Date(task.deadline).getTime() < now;
+
+    if (deadlineFilter === "Overdue" && !overdue) return false;
+
+    if (
+      deadlineFilter === "Upcoming" &&
+      (!task.deadline || overdue || task.status === "Completed")
+    ) {
+      return false;
+    }
+
+    if (deadlineFilter === "No deadline" && task.deadline) {
+      return false;
+    }
+
+    return true;
+  });
+
+  const todoTasks = filteredTasks.filter(
+    (task) => task.status === "Todo"
   );
 
-  const todoTasks = sectionTasks.filter((task) => task.status === "Todo");
-
-  const completedTasks = sectionTasks.filter(
+  const completedTasks = filteredTasks.filter(
     (task) => task.status === "Completed"
   );
 
   const inputStyles =
-    "w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base text-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-stone-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-stone-400";
+    "w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base text-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-indigo-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-indigo-400";
 
   const labelStyles =
-    "mb-2 block text-base font-medium text-stone-700 dark:text-stone-300";
+    "mb-2 block text-sm font-medium text-stone-700 dark:text-stone-300";
+
+  function openCreateForm() {
+    if (onCreateOpen) {
+      onCreateOpen({ listId, projectId });
+      return;
+    }
+
+    setEditingTask(null);
+    setTitle("");
+    setDescription("");
+    setPriority("No Priority");
+    setReminder("");
+    setDeadline("");
+    setDateError("");
+    setIsFormOpen(true);
+  }
 
   function openEditForm(task: Task) {
     setEditingTask(task);
@@ -65,10 +153,15 @@ function TaskSection({
   }
 
   function saveTask() {
-    if (!editingTask || !title.trim()) return;
+    if (!title.trim()) return;
 
-    const initialReminder = toDateTimeLocal(editingTask.reminder);
-    const initialDeadline = toDateTimeLocal(editingTask.deadline);
+    const initialReminder = editingTask
+      ? toDateTimeLocal(editingTask.reminder)
+      : "";
+
+    const initialDeadline = editingTask
+      ? toDateTimeLocal(editingTask.deadline)
+      : "";
 
     const reminderValid =
       !reminder ||
@@ -85,17 +178,36 @@ function TaskSection({
       return;
     }
 
-    setDateError("");
+    const timestamp = new Date().toISOString();
 
-    updateTask({
-      ...editingTask,
-      title: title.trim(),
-      description: description.trim(),
-      priority,
-      reminder: reminder ? new Date(reminder).toISOString() : null,
-      deadline: deadline ? new Date(deadline).toISOString() : null,
-      updatedAt: new Date().toISOString(),
-    });
+    if (editingTask) {
+      updateTask({
+        ...editingTask,
+        title: title.trim(),
+        description: description.trim(),
+        priority,
+        reminder: reminder || null,
+        deadline: deadline || null,
+        updatedAt: timestamp,
+      });
+    } else {
+      const newTask: Task = {
+        id: crypto.randomUUID(),
+        projectId,
+        listId,
+        title: title.trim(),
+        description: description.trim(),
+        priority,
+        status: "Todo",
+        reminder: reminder || null,
+        deadline: deadline || null,
+        completedAt: null,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      };
+
+      addTask(newTask);
+    }
 
     setIsFormOpen(false);
     setEditingTask(null);
@@ -103,13 +215,12 @@ function TaskSection({
 
   function toggleTask(task: Task) {
     const completed = task.status === "Todo";
-    const timestamp = new Date().toISOString();
 
     updateTask({
       ...task,
       status: completed ? "Completed" : "Todo",
-      completedAt: completed ? timestamp : null,
-      updatedAt: timestamp,
+      completedAt: completed ? new Date().toISOString() : null,
+      updatedAt: new Date().toISOString(),
     });
   }
 
@@ -125,27 +236,40 @@ function TaskSection({
     return (
       <div
         key={task.id}
-        className="group flex items-start gap-4 rounded-xl border border-stone-200/80 bg-white p-4 transition-all duration-200 hover:border-stone-300 hover:shadow-sm dark:border-stone-700 dark:bg-stone-900 dark:hover:border-stone-600"
+        role="button"
+        tabIndex={0}
+        onClick={() => openEditForm(task)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openEditForm(task);
+          }
+        }}
+        className="group flex cursor-pointer items-start gap-4 rounded-xl border border-stone-200/80 bg-white p-4 transition-all hover:border-indigo-300 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-stone-700 dark:bg-stone-900 dark:hover:border-indigo-500"
       >
         <button
           type="button"
-          onClick={() => toggleTask(task)}
-          title="Toggle completion"
-          aria-label={isCompleted ? "Mark as to-do" : "Mark as completed"}
-          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-all duration-200 active:scale-90 ${
+          onClick={(event) => {
+            event.stopPropagation();
+            toggleTask(task);
+          }}
+          aria-label={
+            isCompleted ? "Mark as to-do" : "Mark as completed"
+          }
+          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
             isCompleted
-              ? "scale-100 border-emerald-600 bg-emerald-600 text-white"
-              : "border-stone-400 text-transparent hover:scale-110 hover:border-emerald-600 dark:border-stone-500"
+              ? "border-emerald-600 bg-emerald-600 text-white"
+              : "border-stone-400 text-transparent hover:border-emerald-600"
           }`}
         >
-          {isCompleted && <Check size={15} strokeWidth={2.5} />}
+          {isCompleted && <Check size={15} />}
         </button>
 
         <div className="min-w-0 flex-1">
           <p
-            className={`text-base font-medium leading-relaxed transition-all duration-200 ${
+            className={`text-base font-medium ${
               isCompleted
-                ? "text-stone-400 line-through dark:text-stone-500"
+                ? "text-stone-400 line-through"
                 : "text-stone-900 dark:text-stone-100"
             }`}
           >
@@ -153,22 +277,14 @@ function TaskSection({
           </p>
 
           {task.description && (
-            <p className="mt-1.5 text-sm leading-relaxed text-stone-500 dark:text-stone-400">
+            <p className="mt-1.5 text-sm text-stone-500 dark:text-stone-400">
               {task.description}
             </p>
           )}
 
-          <div className="mt-3 flex flex-wrap gap-2 text-sm">
-            <span
-              className={`rounded-lg px-2.5 py-1 font-medium ${
-                task.priority === "High"
-                  ? "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400"
-                  : task.priority === "Medium"
-                    ? "bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-400"
-                    : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
-              }`}
-            >
-              {task.priority} priority
+          <div className="mt-3 flex flex-wrap gap-2 text-xs">
+            <span className="rounded-lg bg-indigo-50 px-2.5 py-1 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300">
+              {task.priority}
             </span>
 
             {task.deadline && (
@@ -185,45 +301,39 @@ function TaskSection({
           </div>
         </div>
 
-        <div className="flex shrink-0 gap-1 opacity-70 transition-opacity group-hover:opacity-100">
-          <button
-            type="button"
-            onClick={() => openEditForm(task)}
-            title="Edit task"
-            className="rounded-lg p-2 text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-900 dark:hover:bg-stone-800 dark:hover:text-stone-100"
-          >
-            <Pencil size={17} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => removeTask(task)}
-            title="Delete task"
-            className="rounded-lg p-2 text-stone-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400"
-          >
-            <Trash2 size={17} />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            removeTask(task);
+          }}
+          aria-label={`Delete ${task.title}`}
+          className="shrink-0 rounded-lg p-2 text-stone-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+        >
+          <Trash2 size={17} />
+        </button>
       </div>
     );
   }
 
   return (
     <div className="space-y-5">
-      <button
-        type="button"
-        onClick={onCreateOpen}
-        className="flex items-center gap-2 rounded-xl border border-dashed border-stone-300 px-4 py-3 text-base font-medium text-stone-600 transition-all duration-200 hover:border-stone-500 hover:bg-stone-100/70 hover:text-stone-900 dark:border-stone-700 dark:text-stone-400 dark:hover:border-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-100"
-      >
-        <Plus size={19} />
-        Add Task
-      </button>
+      {showCreateButton && (
+        <button
+          type="button"
+          onClick={openCreateForm}
+          className="flex items-center gap-2 rounded-xl border border-dashed border-stone-300 px-4 py-3 text-sm font-medium text-stone-600 transition-all hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700 dark:border-stone-700 dark:text-stone-400 dark:hover:border-indigo-500 dark:hover:bg-indigo-950/30 dark:hover:text-indigo-300"
+        >
+          <Plus size={18} />
+          Add Task
+        </button>
+      )}
 
       <div className="space-y-3">
         {todoTasks.map(renderTask)}
 
         {todoTasks.length === 0 && (
-          <p className="py-4 text-base text-stone-400 dark:text-stone-500">
+          <p className="py-4 text-sm text-stone-400 dark:text-stone-500">
             No pending tasks.
           </p>
         )}
@@ -234,12 +344,10 @@ function TaskSection({
           <button
             type="button"
             onClick={() => setShowCompleted((current) => !current)}
-            className="flex items-center gap-2 text-base font-medium text-stone-600 transition-colors hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
+            className="text-sm font-medium text-stone-600 hover:text-indigo-600 dark:text-stone-400"
           >
-            {showCompleted ? "Hide" : "Show"} Completed
-            <span className="text-sm text-stone-400 dark:text-stone-500">
-              ({completedTasks.length})
-            </span>
+            {showCompleted ? "Hide" : "Show"} Completed (
+            {completedTasks.length})
           </button>
 
           {showCompleted && (
@@ -247,25 +355,21 @@ function TaskSection({
               {completedTasks.map(renderTask)}
             </div>
           )}
-
-          <p className="mt-3 text-sm text-stone-400 dark:text-stone-500">
-            Completed tasks are automatically deleted after 30 days.
-          </p>
         </div>
       )}
 
       {isFormOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-stone-200 bg-[#faf9f6] p-7 shadow-2xl dark:border-stone-700 dark:bg-stone-900">
+          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl dark:border-stone-700 dark:bg-stone-900">
             <div className="mb-6 flex items-center justify-between">
-              <h3 className="text-2xl font-semibold text-stone-900 dark:text-stone-100">
-                Edit Task
+              <h3 className="text-xl font-semibold text-stone-900 dark:text-stone-100">
+                {editingTask ? "Edit Task" : "Create Task"}
               </h3>
 
               <button
                 type="button"
                 onClick={() => setIsFormOpen(false)}
-                className="rounded-lg p-2 text-stone-400 transition-colors hover:bg-stone-200 dark:hover:bg-stone-800 dark:hover:text-stone-100"
+                className="rounded-lg p-2 text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800"
               >
                 <X size={20} />
               </button>
@@ -296,17 +400,24 @@ function TaskSection({
 
               <div>
                 <label className={labelStyles}>Priority</label>
-                <select
-                  value={priority}
-                  onChange={(event) =>
-                    setPriority(event.target.value as TaskPriority)
-                  }
-                  className={inputStyles}
-                >
-                  <option value="Low">Low</option>
-                  <option value="Medium">Medium</option>
-                  <option value="High">High</option>
-                </select>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {(
+                    ["No Priority", "Low", "Medium", "High"] as TaskPriority[]
+                  ).map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setPriority(item)}
+                      className={`rounded-xl border px-3 py-3 text-sm font-medium ${
+                        priority === item
+                          ? "border-indigo-600 bg-indigo-600 text-white"
+                          : "border-stone-200 text-stone-700 dark:border-stone-700 dark:text-stone-300"
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div>
@@ -339,25 +450,18 @@ function TaskSection({
                 />
               </div>
 
-              <p className="text-sm text-stone-500 dark:text-stone-400">
-                Select dates from today up to one year ahead.
-              </p>
-
               {dateError && (
-                <p
-                  role="alert"
-                  className="text-sm font-medium text-red-600 dark:text-red-400"
-                >
+                <p className="text-sm text-red-600" role="alert">
                   {dateError}
                 </p>
               )}
             </div>
 
-            <div className="mt-8 flex justify-end gap-3">
+            <div className="mt-7 flex justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setIsFormOpen(false)}
-                className="rounded-xl border border-stone-200 px-5 py-3 text-base text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+                className="rounded-xl border border-stone-200 px-5 py-3 text-sm dark:border-stone-700"
               >
                 Cancel
               </button>
@@ -366,9 +470,9 @@ function TaskSection({
                 type="button"
                 onClick={saveTask}
                 disabled={!title.trim()}
-                className="rounded-xl bg-stone-900 px-6 py-3 text-base font-medium text-white transition-colors hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+                className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-40"
               >
-                Save Changes
+                {editingTask ? "Save Changes" : "Create Task"}
               </button>
             </div>
           </div>

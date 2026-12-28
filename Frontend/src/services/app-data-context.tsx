@@ -7,6 +7,7 @@ export interface AppDataContextType {
   projects: Project[];
   lists: TaskList[];
   tasks: Task[];
+  refreshData: () => Promise<void>;
 
   addProject: (project: Project) => Promise<Project>;
   updateProject: (project: Project) => Promise<void>;

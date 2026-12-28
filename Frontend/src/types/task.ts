@@ -1,5 +1,5 @@
 
-export type TaskPriority = "Low" | "Medium" | "High";
+export type TaskPriority = "No Priority" | "Low" | "Medium" | "High";
 export type TaskStatus = "Todo" | "Completed";
 
 export interface Task {

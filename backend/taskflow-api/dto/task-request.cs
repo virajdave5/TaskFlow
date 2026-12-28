@@ -12,8 +12,8 @@ public class TaskRequest
     [StringLength(2000)]
     public string Description { get; set; } = string.Empty;
 
-    [RegularExpression("^(Low|Medium|High)$")]
-    public string Priority { get; set; } = "Medium";
+    [RegularExpression("^(No Priority|Low|Medium|High)$")]
+    public string Priority { get; set; } = "No Priority";
 
     public Guid? ProjectId { get; set; }
 

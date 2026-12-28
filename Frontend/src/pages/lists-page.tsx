@@ -10,7 +10,7 @@ import ListForm from "../components/list-form";
 import TaskSection from "../components/task-section";
 
 interface ListsPageProps {
-  onCreateOpen?: () => void;
+  onCreateOpen?: (parent?: { listId?: string | null; projectId?: string | null }) => void;
 }
 
 function ListsPage({ onCreateOpen }: ListsPageProps) {
@@ -58,8 +58,8 @@ function ListsPage({ onCreateOpen }: ListsPageProps) {
 
         <button
           type="button"
-          onClick={onCreateOpen}
-          className="flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-3 text-base font-medium text-white transition-all duration-200 hover:bg-stone-700 active:scale-95 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+          onClick={() => onCreateOpen?.()}
+          className="flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-base font-medium text-white transition-all duration-200 hover:bg-blue-600 active:scale-95 dark:bg-blue-400 dark:text-slate-950 dark:hover:bg-blue-300"
         >
           <Plus size={19} />
           New List
@@ -86,8 +86,8 @@ function ListsPage({ onCreateOpen }: ListsPageProps) {
 
           <button
             type="button"
-            onClick={onCreateOpen}
-            className="mt-6 flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-3 text-base font-medium text-white transition-colors hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+            onClick={() => onCreateOpen?.()}
+            className="mt-6 flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-base font-medium text-white transition-colors hover:bg-blue-600 dark:bg-blue-400 dark:text-slate-950 dark:hover:bg-blue-300"
           >
             <Plus size={18} />
             Create List

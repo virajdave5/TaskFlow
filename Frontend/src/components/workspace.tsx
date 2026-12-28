@@ -7,7 +7,10 @@ import TaskViews from "../pages/task-views";
 
 interface WorkspaceProps {
   activeSection: Section;
-  onCreateOpen: () => void;
+  onCreateOpen: (
+    parent?: { listId?: string | null; projectId?: string | null },
+    initialDeadline?: string | null
+  ) => void;
 }
 
 function Workspace({
@@ -17,6 +20,7 @@ function Workspace({
   const descriptions: Record<Section, string> = {
     All: "Everything in your workspace, organized in one place.",
     Today: "Focus on what needs to be done today.",
+    Calendar: "Browse and manage your tasks by date.",
     Deadline: "Keep track of your upcoming deadlines.",
     Lists: "Manage your lists and their tasks.",
     Projects: "Organize your work into projects.",
@@ -25,26 +29,17 @@ function Workspace({
   const sectionTitle = activeSection === "All" ? "Tasks" : activeSection;
 
   return (
-    <main className="min-h-screen min-w-0 flex-1 bg-[#faf9f6] px-5 py-8 transition-colors duration-200 dark:bg-stone-950 sm:px-8 sm:py-10 lg:px-12">
-      <div className="w-full">
-        <header className="mb-9 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-3xl font-semibold tracking-tight text-stone-900 dark:text-stone-100 sm:text-4xl">
-              {sectionTitle}
-            </h2>
+    <main className="min-h-screen min-w-0 flex-1 bg-white px-5 py-7 transition-colors duration-200 dark:bg-stone-950 sm:px-8 sm:py-9 lg:px-12 lg:py-10">
+      <div className="mx-auto w-full max-w-[1600px]">
+        <header className="mb-8 border-b border-stone-100 pb-6 dark:border-stone-800 sm:mb-10">
+          <h2 className="text-3xl font-bold tracking-tight text-stone-950 dark:text-white sm:text-4xl">
+            {sectionTitle}
+            <span className="text-indigo-600 dark:text-indigo-400">.</span>
+          </h2>
 
-            <p className="mt-3 text-base leading-relaxed text-stone-500 dark:text-stone-400">
-              {descriptions[activeSection]}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onCreateOpen}
-            className="rounded-xl bg-stone-900 px-5 py-3 text-base font-medium text-white transition hover:bg-stone-700 active:scale-95 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
-          >
-            + Quick Add
-          </button>
+          <p className="mt-2 text-sm leading-relaxed text-stone-500 dark:text-stone-400 sm:text-base">
+            {descriptions[activeSection]}
+          </p>
         </header>
 
         <section className="w-full">
@@ -58,6 +53,7 @@ function Workspace({
 
           {(activeSection === "All" ||
             activeSection === "Today" ||
+            activeSection === "Calendar" ||
             activeSection === "Deadline") && (
             <TaskViews
               view={activeSection}

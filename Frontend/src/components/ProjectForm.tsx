@@ -36,7 +36,7 @@ function ProjectForm({
     >
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-lg rounded-2xl border border-stone-200 bg-[#faf9f6] p-7 shadow-2xl dark:border-stone-700 dark:bg-stone-900"
+        className="w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-7 shadow-2xl dark:border-stone-700 dark:bg-stone-900"
       >
         <h2 className="text-2xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">
           {initialProject ? "Edit project" : "Create project"}
@@ -99,7 +99,7 @@ function ProjectForm({
           <button
             type="submit"
             disabled={!name.trim()}
-            className="rounded-xl bg-stone-900 px-6 py-3 text-base font-medium text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+            className="rounded-xl bg-blue-700 px-6 py-3 text-base font-medium text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-blue-400 dark:text-slate-950 dark:hover:bg-blue-300"
           >
             {initialProject ? "Save changes" : "Create project"}
           </button>

@@ -19,17 +19,20 @@ interface TaskFormProps {
   onCancel: () => void;
 }
 
-function TaskForm({
-  initialTask,
-  onSave,
-  onCancel,
-}: TaskFormProps) {
+const priorities: TaskPriority[] = [
+  "No Priority",
+  "Low",
+  "Medium",
+  "High",
+];
+
+function TaskForm({ initialTask, onSave, onCancel }: TaskFormProps) {
   const [title, setTitle] = useState(initialTask?.title ?? "");
   const [description, setDescription] = useState(
     initialTask?.description ?? ""
   );
   const [priority, setPriority] = useState<TaskPriority>(
-    initialTask?.priority ?? "Medium"
+    initialTask?.priority ?? "No Priority"
   );
   const [reminder, setReminder] = useState(
     toDateTimeLocal(initialTask?.reminder)
@@ -42,10 +45,10 @@ function TaskForm({
   const dateLimits = getTaskDateLimits();
 
   const inputStyles =
-    "mt-2 w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base text-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-stone-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-stone-400";
+    "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-blue-400 dark:focus:ring-blue-950";
 
   const labelStyles =
-    "block text-base font-medium text-stone-700 dark:text-stone-300";
+    "block text-sm font-semibold text-slate-700 dark:text-slate-200";
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -82,14 +85,30 @@ function TaskForm({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
       <form
         onSubmit={handleSubmit}
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-stone-200 bg-[#faf9f6] p-7 shadow-2xl dark:border-stone-700 dark:bg-stone-900"
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl sm:p-7 dark:border-slate-700 dark:bg-slate-950"
       >
-        <h2 className="text-2xl font-semibold text-stone-900 dark:text-stone-100">
-          {initialTask ? "Edit Task" : "Create Task"}
-        </h2>
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">
+              {initialTask ? "Edit task" : "Create task"}
+            </h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              Organize your work and keep moving forward.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onCancel}
+            aria-label="Close task form"
+            className="rounded-lg px-3 py-2 text-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
+          >
+            ×
+          </button>
+        </div>
 
         <div className="mt-6">
           <label className={labelStyles}>Task title</label>
@@ -110,23 +129,33 @@ function TaskForm({
             onChange={(event) => setDescription(event.target.value)}
             placeholder="Add task details..."
             rows={3}
-            className={`${inputStyles} resize-none`}
+            className={`${inputStyles} resize-y`}
           />
         </div>
 
         <div className="mt-5">
           <label className={labelStyles}>Priority</label>
-          <select
-            value={priority}
-            onChange={(event) =>
-              setPriority(event.target.value as TaskPriority)
-            }
-            className={inputStyles}
-          >
-            <option value="Low">Low</option>
-            <option value="Medium">Medium</option>
-            <option value="High">High</option>
-          </select>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {priorities.map((item) => {
+              const selected = priority === item;
+
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setPriority(item)}
+                  className={`rounded-xl border px-2 py-3 text-sm font-medium transition ${
+                    selected
+                      ? "border-blue-700 bg-blue-700 text-white shadow-sm dark:border-blue-400 dark:bg-blue-400 dark:text-slate-950"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  {item}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -161,24 +190,21 @@ function TaskForm({
           </div>
         </div>
 
-        <p className="mt-3 text-sm text-stone-500 dark:text-stone-400">
+        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
           Select dates from today up to one year ahead.
         </p>
 
         {dateError && (
-          <p
-            role="alert"
-            className="mt-3 text-sm font-medium text-red-600 dark:text-red-400"
-          >
+          <p role="alert" className="mt-3 text-sm font-medium text-red-600">
             {dateError}
           </p>
         )}
 
-        <div className="mt-8 flex justify-end gap-3">
+        <div className="mt-7 flex justify-end gap-3 border-t border-slate-100 pt-5 dark:border-slate-800">
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-xl border border-stone-200 px-5 py-3 text-base text-stone-700 transition-colors hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+            className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             Cancel
           </button>
@@ -186,9 +212,9 @@ function TaskForm({
           <button
             type="submit"
             disabled={!title.trim()}
-            className="rounded-xl bg-stone-900 px-6 py-3 text-base font-medium text-white transition-colors hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+            className="rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-blue-400 dark:text-slate-950 dark:hover:bg-blue-300"
           >
-            Save Task
+            {initialTask ? "Save changes" : "Create task"}
           </button>
         </div>
       </form>

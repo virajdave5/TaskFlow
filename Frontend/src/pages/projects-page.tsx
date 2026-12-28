@@ -3,11 +3,8 @@ import { useState } from "react";
 import {
   Plus,
   FolderOpen,
-  Pencil,
   Trash2,
   ArrowRight,
-  X,
-  Check,
 } from "lucide-react";
 
 import ProjectDetailPage from "./project-detail-page";
@@ -15,7 +12,7 @@ import type { Project } from "../types/project";
 import { useAppData } from "../services/app-data-hooks";
 
 interface ProjectsPageProps {
-  onCreateOpen?: () => void;
+  onCreateOpen?: (parent?: { listId?: string | null; projectId?: string | null }) => void;
 }
 
 function ProjectsPage({ onCreateOpen }: ProjectsPageProps) {
@@ -26,35 +23,6 @@ function ProjectsPage({ onCreateOpen }: ProjectsPageProps) {
   } = useAppData();
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [editingProject, setEditingProject] = useState<Project | null>(null);
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-
-  function openEditForm(project: Project) {
-    setEditingProject(project);
-    setName(project.name);
-    setDescription(project.description);
-  }
-
-  function closeForm() {
-    setEditingProject(null);
-    setName("");
-    setDescription("");
-  }
-
-  function saveProject() {
-    if (!editingProject || !name.trim()) return;
-
-    updateProject({
-      ...editingProject,
-      name: name.trim(),
-      description: description.trim(),
-      updatedAt: new Date().toISOString(),
-    });
-
-    closeForm();
-  }
-
   function handleDeleteProject(project: Project) {
     const confirmed = window.confirm(
       `Are you sure you want to delete "${project.name}"?`
@@ -78,6 +46,7 @@ function ProjectsPage({ onCreateOpen }: ProjectsPageProps) {
           updateProject(updatedProject);
           setSelectedProject(updatedProject);
         }}
+        onCreateOpen={onCreateOpen}
       />
     );
   }
@@ -97,8 +66,8 @@ function ProjectsPage({ onCreateOpen }: ProjectsPageProps) {
 
         <button
           type="button"
-          onClick={onCreateOpen}
-          className="flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-3 text-base font-medium text-white transition hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+          onClick={() => onCreateOpen?.()}
+          className="flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-base font-medium text-white transition hover:bg-blue-600 dark:bg-blue-400 dark:text-slate-950 dark:hover:bg-blue-300"
         >
           <Plus size={18} />
           New Project
@@ -124,8 +93,8 @@ function ProjectsPage({ onCreateOpen }: ProjectsPageProps) {
 
           <button
             type="button"
-            onClick={onCreateOpen}
-            className="mt-6 flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-3 text-base font-medium text-white transition hover:bg-stone-700 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+            onClick={() => onCreateOpen?.()}
+            className="mt-6 flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-base font-medium text-white transition hover:bg-blue-600 dark:bg-blue-400 dark:text-slate-950 dark:hover:bg-blue-300"
           >
             <Plus size={17} />
             Create Project
@@ -147,15 +116,6 @@ function ProjectsPage({ onCreateOpen }: ProjectsPageProps) {
                 </div>
 
                 <div className="flex items-center gap-1">
-                  <button
-                    onClick={() => openEditForm(project)}
-                    title="Edit project"
-                    aria-label={`Edit ${project.name}`}
-                    className="rounded-lg p-2 text-stone-400 transition hover:bg-stone-100 hover:text-stone-900 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-100"
-                  >
-                    <Pencil size={17} />
-                  </button>
-
                   <button
                     onClick={() => handleDeleteProject(project)}
                     title="Delete project"
@@ -195,90 +155,6 @@ function ProjectsPage({ onCreateOpen }: ProjectsPageProps) {
         </div>
       )}
 
-      {editingProject && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeForm();
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="project-form-title"
-            className="w-full max-w-lg rounded-2xl border border-stone-200 bg-stone-50 p-7 shadow-2xl dark:border-stone-700 dark:bg-stone-900"
-          >
-            <div className="mb-7 flex items-center justify-between">
-              <h3
-                id="project-form-title"
-                className="text-xl font-semibold text-stone-900 dark:text-stone-100"
-              >
-                Edit Project
-              </h3>
-
-              <button
-                onClick={closeForm}
-                aria-label="Close project form"
-                className="rounded-lg p-2 text-stone-400 transition hover:bg-stone-200 hover:text-stone-900 dark:hover:bg-stone-800 dark:hover:text-stone-100"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="space-y-5">
-              <div>
-                <label className="mb-2 block text-sm font-medium text-stone-700 dark:text-stone-300">
-                  Project name
-                </label>
-
-                <input
-                  autoFocus
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") saveProject();
-                    if (event.key === "Escape") closeForm();
-                  }}
-                  placeholder="Enter project name"
-                  className="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-base text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-stone-500 focus:ring-2 focus:ring-stone-200 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100 dark:placeholder:text-stone-600 dark:focus:border-stone-500 dark:focus:ring-stone-800"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-stone-700 dark:text-stone-300">
-                  Description
-                </label>
-
-                <textarea
-                  value={description}
-                  onChange={(event) => setDescription(event.target.value)}
-                  placeholder="Describe your project"
-                  rows={4}
-                  className="w-full resize-none rounded-xl border border-stone-300 bg-white px-4 py-3 text-base leading-6 text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-stone-500 focus:ring-2 focus:ring-stone-200 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100 dark:placeholder:text-stone-600 dark:focus:border-stone-500 dark:focus:ring-stone-800"
-                />
-              </div>
-            </div>
-
-            <div className="mt-7 flex justify-end gap-3">
-              <button
-                onClick={closeForm}
-                className="rounded-xl border border-stone-300 px-5 py-3 text-sm font-medium text-stone-700 transition hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
-              >
-                Cancel
-              </button>
-
-              <button
-                onClick={saveProject}
-                disabled={!name.trim()}
-                className="flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
-              >
-                <Check size={16} />
-                Save Changes
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

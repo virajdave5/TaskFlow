@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { ArrowLeft, FolderOpen, Pencil, Check, X } from "lucide-react";
+import { ArrowLeft, FolderOpen, Check, X } from "lucide-react";
 
 import type { Project } from "../types/project";
 import TaskSection from "../components/task-section";
@@ -9,7 +9,7 @@ interface ProjectDetailPageProps {
   project: Project;
   onBack: () => void;
   onProjectUpdate: (project: Project) => void;
-  onCreateOpen?: () => void;
+  onCreateOpen?: (parent?: { listId?: string | null; projectId?: string | null }) => void;
 }
 
 function ProjectDetailPage({
@@ -94,7 +94,7 @@ function ProjectDetailPage({
               <button
                 onClick={saveProjectDetails}
                 disabled={!projectName.trim()}
-                className="flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-stone-300"
+                className="flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-medium text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-blue-400 dark:text-slate-950 dark:hover:bg-blue-300"
               >
                 <Check size={17} />
                 Save Changes
@@ -110,7 +110,7 @@ function ProjectDetailPage({
             </div>
           </div>
         ) : (
-          <div className="flex items-start justify-between gap-5">
+          <button type="button" onClick={() => setIsEditingProject(true)} className="flex w-full items-start gap-5 rounded-xl p-2 text-left transition hover:bg-stone-50 dark:hover:bg-stone-800/50">
             <div className="flex min-w-0 items-start gap-5">
               <div className="shrink-0 rounded-2xl bg-stone-100 p-4 dark:bg-stone-800">
                 <FolderOpen
@@ -129,16 +129,7 @@ function ProjectDetailPage({
                 </p>
               </div>
             </div>
-
-            <button
-              onClick={() => setIsEditingProject(true)}
-              title="Edit project details"
-              aria-label="Edit project details"
-              className="shrink-0 rounded-xl p-3 text-stone-400 transition hover:bg-stone-100 hover:text-stone-900 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-100"
-            >
-              <Pencil size={19} />
-            </button>
-          </div>
+          </button>
         )}
       </div>
 

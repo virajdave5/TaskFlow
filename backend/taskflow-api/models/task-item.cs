@@ -21,8 +21,8 @@ public class TaskItem
     public string Description { get; set; } = string.Empty;
 
     [Required]
-    [RegularExpression("^(Low|Medium|High)$")]
-    public string Priority { get; set; } = "Medium";
+    [RegularExpression("^(No Priority|Low|Medium|High)$")]
+    public string Priority { get; set; } = "No Priority";
 
     public bool IsCompleted { get; set; } = false;
 

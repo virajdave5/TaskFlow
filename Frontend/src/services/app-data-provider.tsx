@@ -1,5 +1,5 @@
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { apiRequest } from "../api";
 import { AppDataContext } from "./app-data-context";
 import type { Project } from "../types/project";
@@ -86,25 +86,25 @@ export function AppDataProvider({
   const [lists, setLists] = useState<TaskList[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
 
-  useEffect(() => {
-    async function loadData() {
-      try {
-        const [projectData, listData, taskData] = await Promise.all([
-          apiRequest<Project[]>("/api/projects"),
-          apiRequest<TaskList[]>("/api/task-lists"),
-          apiRequest<ApiTask[]>("/api/tasks"),
-        ]);
+  const refreshData = useCallback(async () => {
+    try {
+      const [projectData, listData, taskData] = await Promise.all([
+        apiRequest<Project[]>("/api/projects"),
+        apiRequest<TaskList[]>("/api/task-lists"),
+        apiRequest<ApiTask[]>("/api/tasks"),
+      ]);
 
-        setProjects(projectData);
-        setLists(listData);
-        setTasks(taskData.map(mapApiTask));
-      } catch (error) {
-        console.error("Failed to load TaskFlow data:", error);
-      }
+      setProjects(projectData);
+      setLists(listData);
+      setTasks(taskData.map(mapApiTask));
+    } catch (error) {
+      console.error("Failed to load TaskFlow data:", error);
     }
-
-    loadData();
   }, []);
+
+  useEffect(() => {
+    void Promise.resolve().then(refreshData);
+  }, [refreshData]);
 
   // PROJECTS
 
@@ -305,6 +305,7 @@ export function AppDataProvider({
         projects,
         lists,
         tasks,
+        refreshData,
         addProject,
         updateProject,
         deleteProject,
