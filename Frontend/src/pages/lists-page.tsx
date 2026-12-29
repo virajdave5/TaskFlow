@@ -10,7 +10,7 @@ import ListForm from "../components/list-form";
 import TaskSection from "../components/task-section";
 
 interface ListsPageProps {
-  onCreateOpen?: (parent?: { listId?: string | null; projectId?: string | null }) => void;
+  onCreateOpen?: (parent?: { listId?: string | null; projectId?: string | null; tab?: "list" }) => void;
 }
 
 function ListsPage({ onCreateOpen }: ListsPageProps) {
@@ -35,7 +35,7 @@ function ListsPage({ onCreateOpen }: ListsPageProps) {
     if (!list) return;
 
     const confirmed = window.confirm(
-      `Are you sure you want to delete "${list.name}" and its tasks?`
+      `Are you sure you want to delete "${list.name}"? Its tasks will be kept.`
     );
 
     if (confirmed) {
@@ -58,8 +58,8 @@ function ListsPage({ onCreateOpen }: ListsPageProps) {
 
         <button
           type="button"
-          onClick={() => onCreateOpen?.()}
-          className="flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-base font-medium text-white transition-all duration-200 hover:bg-blue-600 active:scale-95 dark:bg-blue-400 dark:text-slate-950 dark:hover:bg-blue-300"
+          onClick={() => onCreateOpen?.({ tab: "list" })}
+          className="flex items-center gap-2 rounded-xl bg-indigo-700 px-5 py-3 text-base font-medium text-white transition-all duration-200 hover:bg-indigo-600 active:scale-95 dark:bg-indigo-400 dark:text-slate-950 dark:hover:bg-indigo-300"
         >
           <Plus size={19} />
           New List
@@ -86,8 +86,8 @@ function ListsPage({ onCreateOpen }: ListsPageProps) {
 
           <button
             type="button"
-            onClick={() => onCreateOpen?.()}
-            className="mt-6 flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-base font-medium text-white transition-colors hover:bg-blue-600 dark:bg-blue-400 dark:text-slate-950 dark:hover:bg-blue-300"
+            onClick={() => onCreateOpen?.({ tab: "list" })}
+            className="mt-6 flex items-center gap-2 rounded-xl bg-indigo-700 px-5 py-3 text-base font-medium text-white transition-colors hover:bg-indigo-600 dark:bg-indigo-400 dark:text-slate-950 dark:hover:bg-indigo-300"
           >
             <Plus size={18} />
             Create List
@@ -97,7 +97,7 @@ function ListsPage({ onCreateOpen }: ListsPageProps) {
         <div className="space-y-5">
           {lists.map((list) => {
             const taskCount = tasks.filter(
-              (task) => task.listId === list.id
+              (task) => task.listId === list.id && task.status === "Todo"
             ).length;
 
             return (

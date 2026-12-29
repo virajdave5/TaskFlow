@@ -8,7 +8,11 @@ import TaskViews from "../pages/task-views";
 interface WorkspaceProps {
   activeSection: Section;
   onCreateOpen: (
-    parent?: { listId?: string | null; projectId?: string | null },
+    parent?: {
+      listId?: string | null;
+      projectId?: string | null;
+      tab?: "list" | "project";
+    },
     initialDeadline?: string | null
   ) => void;
 }

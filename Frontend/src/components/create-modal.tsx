@@ -5,16 +5,14 @@ import {
   List,
   FolderKanban,
   AlignLeft,
-  CalendarDays,
-  Bell,
   Flag,
   Trash2,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 
 import type { TaskPriority } from "../types/task";
+import DateTimePicker from "./date-time-picker";
+import { useAppData } from "../services/app-data-hooks";
 
 type CreateTab = "task" | "list" | "project";
 
@@ -28,7 +26,11 @@ interface TaskDraft {
 
 interface CreateModalProps {
   onClose: () => void;
-  onCreateTask: (task: TaskDraft) => void;
+  onCreateTask: (
+    task: TaskDraft,
+    parent: { listId?: string; projectId?: string }
+  ) => void;
+  initialParent?: { listId?: string | null; projectId?: string | null };
   onCreateList: (name: string, tasks: TaskDraft[]) => void;
   onCreateProject: (
     name: string,
@@ -36,6 +38,7 @@ interface CreateModalProps {
     tasks: TaskDraft[]
   ) => void;
   initialDeadline?: string | null;
+  initialTab?: CreateTab;
 }
 
 const emptyTask = (): TaskDraft => ({
@@ -45,25 +48,6 @@ const emptyTask = (): TaskDraft => ({
   reminder: null,
   deadline: null,
 });
-
-function toLocalDateTime(date: Date) {
-  const offset = date.getTimezoneOffset();
-
-  return new Date(date.getTime() - offset * 60_000)
-    .toISOString()
-    .slice(0, 16);
-}
-
-function getDateLimits() {
-  const now = new Date();
-  const maximum = new Date(now);
-  maximum.setFullYear(maximum.getFullYear() + 1);
-
-  return {
-    min: toLocalDateTime(now),
-    max: toLocalDateTime(maximum),
-  };
-}
 
 interface TaskSettingsProps {
   value: TaskDraft;
@@ -78,20 +62,7 @@ function TaskSettings({
 }: TaskSettingsProps) {
   const [showDetails, setShowDetails] = useState(false);
   const [showPriority, setShowPriority] = useState(false);
-  const [datePicker, setDatePicker] = useState<
-    "deadline" | "reminder" | null
-  >(null);
-
-  const [pickerDate, setPickerDate] = useState(() => new Date());
-  const [pickerMonth, setPickerMonth] = useState(
-    () => new Date(new Date().getFullYear(), new Date().getMonth(), 1)
-  );
-
-  const limits = getDateLimits();
-  const minPickerDate = new Date(`${limits.min.slice(0, 10)}T00:00:00`);
-  const maxPickerDate = new Date(`${limits.max.slice(0, 10)}T23:59:00`);
-
-  const optionStyles =
+    const optionStyles =
     "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-stone-600 transition-colors hover:bg-indigo-50 hover:text-indigo-700 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-indigo-300";
 
   const inputStyles =
@@ -99,51 +70,6 @@ function TaskSettings({
 
   function update(patch: Partial<TaskDraft>) {
     onChange({ ...value, ...patch });
-  }
-
-  function openPicker(kind: "deadline" | "reminder") {
-    const current = value[kind]
-      ? new Date(value[kind] as string)
-      : new Date();
-
-    setPickerDate(current);
-    setPickerMonth(
-      new Date(current.getFullYear(), current.getMonth(), 1)
-    );
-    setDatePicker(kind);
-  }
-
-  const pickerDays = (() => {
-    const first = new Date(
-      pickerMonth.getFullYear(),
-      pickerMonth.getMonth(),
-      1
-    );
-
-    const start = new Date(first);
-    start.setDate(1 - first.getDay());
-
-    return Array.from({ length: 42 }, (_, index) => {
-      const day = new Date(start);
-      day.setDate(start.getDate() + index);
-      return day;
-    });
-  })();
-
-  function commitPicker() {
-    if (!datePicker) return;
-
-    const pad = (number: number) => String(number).padStart(2, "0");
-
-    const localValue =
-      `${pickerDate.getFullYear()}-` +
-      `${pad(pickerDate.getMonth() + 1)}-` +
-      `${pad(pickerDate.getDate())}T` +
-      `${pad(pickerDate.getHours())}:` +
-      `${pad(pickerDate.getMinutes())}`;
-
-    update({ [datePicker]: localValue });
-    setDatePicker(null);
   }
 
   return (
@@ -177,57 +103,13 @@ function TaskSettings({
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={() => openPicker("deadline")}
-        className={optionStyles}
-      >
-        <CalendarDays size={18} />
-        <span className="flex-1">
-          {value.deadline
-            ? `Deadline: ${new Date(value.deadline).toLocaleString()}`
-            : "Add deadline"}
-        </span>
-        <ChevronDown size={16} />
-      </button>
-
-      {value.deadline && (
-        <button
-          type="button"
-          onClick={() => update({ deadline: null })}
-          className="ml-12 text-xs font-medium text-stone-500 transition hover:text-red-600"
-        >
-          Remove deadline
-        </button>
-      )}
-
-      <button
-        type="button"
-        onClick={() => openPicker("reminder")}
-        className={optionStyles}
-      >
-        <Bell size={18} />
-        <span className="flex-1">
-          {value.reminder
-            ? `Reminder: ${new Date(value.reminder).toLocaleString()}`
-            : "Add reminder"}
-        </span>
-        <ChevronDown size={16} />
-      </button>
-
-      {value.reminder && (
-        <button
-          type="button"
-          onClick={() => update({ reminder: null })}
-          className="ml-12 text-xs font-medium text-stone-500 transition hover:text-red-600"
-        >
-          Remove reminder
-        </button>
-      )}
+      <DateTimePicker label="deadline" value={value.deadline} onChange={(deadline) => update({ deadline })} />
+      <DateTimePicker label="reminder" value={value.reminder} onChange={(reminder) => update({ reminder })} />
 
       <button
         type="button"
         onClick={() => setShowPriority((current) => !current)}
+        aria-expanded={showPriority}
         className={optionStyles}
       >
         <Flag size={18} />
@@ -235,12 +117,7 @@ function TaskSettings({
         <span className="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
           {value.priority}
         </span>
-        <ChevronDown
-          size={16}
-          className={`transition-transform ${
-            showPriority ? "rotate-180" : ""
-          }`}
-        />
+        <ChevronDown size={16} className={showPriority ? "rotate-180" : ""} />
       </button>
 
       {showPriority && (
@@ -267,180 +144,6 @@ function TaskSettings({
         </div>
       )}
 
-      {datePicker && (
-        <div
-          className="fixed inset-0 z-70 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setDatePicker(null);
-            }
-          }}
-        >
-          <div className="w-full max-w-sm overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xl dark:border-stone-700 dark:bg-stone-900">
-            <div className="bg-indigo-700 px-6 py-5 text-white">
-              <p className="text-xs font-semibold uppercase tracking-widest text-indigo-200">
-                Select {datePicker}
-              </p>
-              <p className="mt-2 text-2xl font-semibold">
-                {pickerDate.toLocaleDateString(undefined, {
-                  weekday: "short",
-                  month: "short",
-                  day: "numeric",
-                })}
-              </p>
-            </div>
-
-            <div className="p-5">
-              <div className="mb-3 flex items-center justify-between">
-                <button
-                  type="button"
-                  aria-label="Previous month"
-                  onClick={() =>
-                    setPickerMonth(
-                      (current) =>
-                        new Date(
-                          current.getFullYear(),
-                          current.getMonth() - 1,
-                          1
-                        )
-                    )
-                  }
-                  className="rounded-full p-2 text-stone-600 transition hover:bg-indigo-50 hover:text-indigo-700 dark:text-stone-300 dark:hover:bg-stone-800"
-                >
-                  <ChevronLeft size={18} />
-                </button>
-
-                <span className="text-sm font-semibold text-stone-900 dark:text-white">
-                  {pickerMonth.toLocaleDateString(undefined, {
-                    month: "long",
-                    year: "numeric",
-                  })}
-                </span>
-
-                <button
-                  type="button"
-                  aria-label="Next month"
-                  onClick={() =>
-                    setPickerMonth(
-                      (current) =>
-                        new Date(
-                          current.getFullYear(),
-                          current.getMonth() + 1,
-                          1
-                        )
-                    )
-                  }
-                  className="rounded-full p-2 text-stone-600 transition hover:bg-indigo-50 hover:text-indigo-700 dark:text-stone-300 dark:hover:bg-stone-800"
-                >
-                  <ChevronRight size={18} />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-7 text-center">
-                {["S", "M", "T", "W", "T", "F", "S"].map(
-                  (day, index) => (
-                    <span
-                      key={`${day}-${index}`}
-                      className="pb-2 text-xs font-semibold text-stone-400"
-                    >
-                      {day}
-                    </span>
-                  )
-                )}
-
-                {pickerDays.map((day) => {
-                  const isOutsideLimits =
-                    day < minPickerDate || day > maxPickerDate;
-
-                  const sameDay =
-                    day.toDateString() === pickerDate.toDateString();
-
-                  const inMonth =
-                    day.getMonth() === pickerMonth.getMonth();
-
-                  return (
-                    <button
-                      key={`${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`}
-                      type="button"
-                      disabled={isOutsideLimits || !inMonth}
-                      onClick={() =>
-                        setPickerDate(
-                          (current) =>
-                            new Date(
-                              day.getFullYear(),
-                              day.getMonth(),
-                              day.getDate(),
-                              current.getHours(),
-                              current.getMinutes()
-                            )
-                        )
-                      }
-                      className={`mx-auto mb-1 h-9 w-9 rounded-full text-sm font-medium transition ${
-                        sameDay
-                          ? "bg-indigo-700 text-white shadow-sm"
-                          : inMonth
-                            ? "text-stone-700 hover:bg-indigo-50 hover:text-indigo-700 dark:text-stone-200 dark:hover:bg-stone-800"
-                            : "text-stone-300 dark:text-stone-700"
-                      } disabled:cursor-not-allowed disabled:opacity-35`}
-                    >
-                      {day.getDate()}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <label className="mt-3 flex items-center justify-between border-t border-stone-100 pt-3 text-xs font-semibold text-stone-500 dark:border-stone-800">
-                Time
-                <input
-                  type="time"
-                  value={`${String(pickerDate.getHours()).padStart(
-                    2,
-                    "0"
-                  )}:${String(pickerDate.getMinutes()).padStart(
-                    2,
-                    "0"
-                  )}`}
-                  onChange={(event) => {
-                    const [hours, minutes] = event.target.value
-                      .split(":")
-                      .map(Number);
-
-                    setPickerDate(
-                      (current) =>
-                        new Date(
-                          current.getFullYear(),
-                          current.getMonth(),
-                          current.getDate(),
-                          hours,
-                          minutes
-                        )
-                    );
-                  }}
-                  className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm font-medium text-stone-900 outline-none focus:border-indigo-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
-                />
-              </label>
-
-              <div className="mt-5 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setDatePicker(null)}
-                  className="rounded-xl px-4 py-2.5 text-sm font-semibold text-stone-600 transition hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="button"
-                  onClick={commitPicker}
-                  className="rounded-xl bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-600"
-                >
-                  Confirm
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -524,14 +227,24 @@ function CreateModal({
   onCreateList,
   onCreateProject,
   initialDeadline,
+  initialTab = "task",
+  initialParent,
 }: CreateModalProps) {
-  const [activeTab, setActiveTab] = useState<CreateTab>("task");
+  const [activeTab, setActiveTab] = useState<CreateTab>(initialTab);
 
   const [task, setTask] = useState<TaskDraft>(() => ({
     ...emptyTask(),
     deadline: initialDeadline ?? null,
   }));
 
+  const { lists, projects } = useAppData();
+  const [destination, setDestination] = useState(
+    initialParent?.listId
+      ? `list:${initialParent.listId}`
+      : initialParent?.projectId
+        ? `project:${initialParent.projectId}`
+        : ""
+  );
   const [listName, setListName] = useState("");
   const [projectName, setProjectName] = useState("");
   const [projectDescription, setProjectDescription] = useState("");
@@ -571,11 +284,15 @@ function CreateModal({
   function saveTask() {
     if (!task.title.trim()) return;
 
-    onCreateTask({
-      ...task,
-      title: task.title.trim(),
-      description: task.description.trim(),
-    });
+    const [kind, id] = destination.split(":");
+    onCreateTask(
+      {
+        ...task,
+        title: task.title.trim(),
+        description: task.description.trim(),
+      },
+      kind === "list" ? { listId: id } : kind === "project" ? { projectId: id } : {}
+    );
   }
 
   function submitList() {
@@ -683,6 +400,28 @@ function CreateModal({
                 className="w-full rounded-xl border border-stone-200 bg-white px-4 py-4 text-xl font-semibold text-stone-900 outline-none placeholder:font-normal placeholder:text-stone-400 focus:border-indigo-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
               />
 
+              <div role="radiogroup" aria-label="Save to">
+                <p className="mb-2 text-sm font-medium">Save to</p>
+                <div className="flex max-h-28 flex-wrap gap-2 overflow-y-auto">
+                  {[
+                    { value: "", label: "Tasks", Icon: CheckSquare },
+                    ...lists.map((l) => ({ value: `list:${l.id}`, label: l.name, Icon: List })),
+                    ...projects.map((p) => ({ value: `project:${p.id}`, label: p.name, Icon: FolderKanban })),
+                  ].map(({ value, label, Icon }) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={destination === value}
+                      onClick={() => setDestination(value)}
+                      className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium ${destination === value ? "border-indigo-600 bg-indigo-600 text-white" : "border-stone-200 text-stone-700 hover:border-indigo-300 hover:bg-indigo-50 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"}`}
+                    >
+                      <Icon size={14} />
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <TaskSettings value={task} onChange={setTask} />
             </div>
           )}

@@ -115,6 +115,10 @@ export function AppDataProvider({
         body: JSON.stringify({
           name: project.name,
           description: project.description,
+          targetDate: project.targetDate || null,
+          notes: project.notes ?? "",
+          status: project.status || "Active",
+          isPinned: project.isPinned ?? false,
         }),
       });
 
@@ -136,6 +140,10 @@ export function AppDataProvider({
           body: JSON.stringify({
             name: updated.name,
             description: updated.description,
+          targetDate: updated.targetDate || null,
+          notes: updated.notes ?? "",
+          status: updated.status || "Active",
+          isPinned: updated.isPinned ?? false,
           }),
         }
       );
@@ -147,6 +155,7 @@ export function AppDataProvider({
       );
     } catch (error) {
       console.error("Failed to update project:", error);
+      window.alert("Couldn't save the project. Check that the backend is updated and running.");
     }
   };
 
@@ -247,6 +256,7 @@ export function AppDataProvider({
       ]);
     } catch (error) {
       console.error("Failed to create task:", error);
+      window.alert("Couldn't create the task. Check that the backend is running, then try again.");
     }
   };
 
@@ -282,6 +292,7 @@ export function AppDataProvider({
       );
     } catch (error) {
       console.error("Failed to update task:", error);
+      window.alert("Couldn't update the task. Check that the backend is running, then try again.");
     }
   };
 

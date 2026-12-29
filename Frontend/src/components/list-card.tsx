@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { ChevronDown, MoreHorizontal, Trash2 } from "lucide-react";
+import { dotColor } from "./row-menu";
 import type { TaskList } from "../types/tasklist";
 
 interface ListCardProps {
@@ -38,7 +39,8 @@ function ListCard({
           type="button"
           onClick={() => setIsExpanded((current) => !current)}
           aria-expanded={isExpanded}
-          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+          aria-label={`Show or hide ${list.name}`}
+          className="rounded-lg p-1 hover:bg-indigo-50 dark:hover:bg-slate-800"
         >
           <ChevronDown
             size={20}
@@ -46,7 +48,15 @@ function ListCard({
               isExpanded ? "" : "-rotate-90"
             }`}
           />
+        </button>
 
+        <button
+          type="button"
+          onClick={() => setIsExpanded((current) => !current)}
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-2 py-1 text-left transition-colors hover:bg-indigo-50 dark:hover:bg-slate-800"
+        >
+
+          <span className={`h-3 w-3 shrink-0 rounded-full ${dotColor(list.id)}`} />
           <span className="truncate text-base font-semibold text-stone-900 dark:text-stone-100">
             {list.name}
           </span>
@@ -96,7 +106,7 @@ function ListCard({
         }`}
       >
         <div className="overflow-hidden">
-          <div className="border-t border-stone-100 bg-[#f7fbff] px-5 py-4 dark:border-stone-800 dark:bg-stone-950">
+          <div className="border-t border-stone-100 rounded-b-2xl bg-[#f7fbff] px-5 py-4 dark:border-stone-800 dark:bg-stone-950">
             {children}
           </div>
         </div>

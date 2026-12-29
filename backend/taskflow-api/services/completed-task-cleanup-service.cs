@@ -33,6 +33,7 @@ public class CompletedTaskCleanupService : BackgroundService
 
                 var expiredTasks = await context.Tasks
                     .Where(t => t.IsCompleted &&
+                                t.ProjectId == null &&
                                 t.CompletedAt != null &&
                                 t.CompletedAt <= cutoffDate)
                     .ToListAsync(stoppingToken);

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ArrowLeft, FolderOpen, Check, X } from "lucide-react";
 
 import type { Project } from "../types/project";
+import { ProjectControls } from "../components/project-extras";
 import TaskSection from "../components/task-section";
 
 interface ProjectDetailPageProps {
@@ -94,7 +95,7 @@ function ProjectDetailPage({
               <button
                 onClick={saveProjectDetails}
                 disabled={!projectName.trim()}
-                className="flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-medium text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-blue-400 dark:text-slate-950 dark:hover:bg-blue-300"
+                className="flex items-center gap-2 rounded-xl bg-indigo-700 px-5 py-3 text-sm font-medium text-white transition hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-indigo-400 dark:text-slate-950 dark:hover:bg-indigo-300"
               >
                 <Check size={17} />
                 Save Changes
@@ -142,6 +143,8 @@ function ProjectDetailPage({
           Manage tasks belonging to this project.
         </p>
       </div>
+
+      <ProjectControls project={project} onChange={onProjectUpdate} />
 
       <TaskSection
         projectId={project.id}

@@ -1,10 +1,7 @@
 
 import { useState } from "react";
 import {
-  Check,
-  Circle,
   CalendarDays,
-  Clock3,
   ChevronDown,
   ChevronRight,
   ChevronLeft,
@@ -12,21 +9,27 @@ import {
   List,
   FolderKanban,
   Search,
-  SlidersHorizontal,
   Plus,
-  Trash2,
 } from "lucide-react";
 
 import { useAppData } from "../services/app-data-hooks";
 import type { Task } from "../types/task";
 import TaskSection from "../components/task-section";
+import FilterMenu from "../components/filter-menu";
+import RowMenu, { dotColor } from "../components/row-menu";
+import ListForm from "../components/list-form";
+import ProjectForm from "../components/ProjectForm";
 
 type TaskViewType = "All" | "Today" | "Calendar" | "Deadline";
 
 interface TaskViewsProps {
   view: TaskViewType;
   onCreateOpen: (
-    parent?: { listId?: string | null; projectId?: string | null },
+    parent?: {
+      listId?: string | null;
+      projectId?: string | null;
+      tab?: "list" | "project";
+    },
     initialDeadline?: string | null
   ) => void;
 }
@@ -36,7 +39,6 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
     tasks,
     lists,
     projects,
-    updateTask,
     updateList,
     deleteList,
     updateProject,
@@ -61,6 +63,8 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
     Record<string, boolean>
   >({});
 
+  const [editingListId, setEditingListId] = useState<string | null>(null);
+  const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("Any priority");
   const [completionFilter, setCompletionFilter] = useState("All tasks");
@@ -87,33 +91,6 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
     );
   }
 
-  function toggleTask(task: Task) {
-    const completed = task.status === "Todo";
-    const timestamp = new Date().toISOString();
-
-    updateTask({
-      ...task,
-      status: completed ? "Completed" : "Todo",
-      completedAt: completed ? timestamp : null,
-      updatedAt: timestamp,
-    });
-  }
-
-  function renameList(listId: string) {
-    const list = lists.find((item) => item.id === listId);
-    if (!list) return;
-
-    const name = window.prompt("List name", list.name)?.trim();
-
-    if (name) {
-      void updateList({
-        ...list,
-        name,
-        updatedAt: new Date().toISOString(),
-      });
-    }
-  }
-
   function removeList(listId: string) {
     const list = lists.find((item) => item.id === listId);
 
@@ -122,21 +99,6 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
       window.confirm(`Delete list "${list.name}"? Its tasks will be kept.`)
     ) {
       void deleteList(listId);
-    }
-  }
-
-  function renameProject(projectId: string) {
-    const project = projects.find((item) => item.id === projectId);
-    if (!project) return;
-
-    const name = window.prompt("Project name", project.name)?.trim();
-
-    if (name) {
-      void updateProject({
-        ...project,
-        name,
-        updatedAt: new Date().toISOString(),
-      });
     }
   }
 
@@ -165,21 +127,6 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
       ...current,
       [projectId]: !(current[projectId] ?? true),
     }));
-  }
-
-  function priorityClass(priority: Task["priority"]) {
-    switch (priority) {
-      case "High":
-        return "bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300";
-      case "Medium":
-        return "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300";
-      case "Low":
-        return "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300";
-      case "No Priority":
-        return "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300";
-      default:
-        return "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300";
-    }
   }
 
   function compareTasks(a: Task, b: Task) {
@@ -269,43 +216,13 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
         />
       </label>
 
-      <SlidersHorizontal size={15} className="text-stone-400" />
-
-      <select
-        aria-label="Priority filter"
-        value={priorityFilter}
-        onChange={(event) => setPriorityFilter(event.target.value)}
-        className="rounded-lg border border-stone-200 bg-white px-2.5 py-2 text-xs text-stone-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300"
-      >
-        <option>Any priority</option>
-        <option>High</option>
-        <option>Medium</option>
-        <option>Low</option>
-        <option>No Priority</option>
-      </select>
-
-      <select
-        aria-label="Completion filter"
-        value={completionFilter}
-        onChange={(event) => setCompletionFilter(event.target.value)}
-        className="rounded-lg border border-stone-200 bg-white px-2.5 py-2 text-xs text-stone-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300"
-      >
-        <option>All tasks</option>
-        <option>Open tasks</option>
-        <option>Completed</option>
-      </select>
-
-      <select
-        aria-label="Deadline filter"
-        value={deadlineFilter}
-        onChange={(event) => setDeadlineFilter(event.target.value)}
-        className="rounded-lg border border-stone-200 bg-white px-2.5 py-2 text-xs text-stone-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300"
-      >
-        <option>Any deadline</option>
-        <option>Overdue</option>
-        <option>Upcoming</option>
-        <option>No deadline</option>
-      </select>
+      <FilterMenu
+        groups={[
+          { label: "Priority", value: priorityFilter, onChange: setPriorityFilter, options: ["Any priority", "High", "Medium", "Low", "No Priority"] },
+          { label: "Status", value: completionFilter, onChange: setCompletionFilter, options: ["All tasks", "Open tasks", "Completed"] },
+          { label: "Deadline", value: deadlineFilter, onChange: setDeadlineFilter, options: ["Any deadline", "Overdue", "Upcoming", "No deadline"] },
+        ]}
+      />
     </div>
   );
 
@@ -337,7 +254,7 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
       .sort(compareTasks);
 
     return (
-      <section className="mt-8 max-w-3xl">
+      <section className="mt-6 w-full max-w-3xl">
         {filterControls}
 
         <div className="rounded-2xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
@@ -361,23 +278,12 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
                 <ChevronLeft size={18} />
               </button>
 
-              <input
-                aria-label="Choose calendar month and year"
-                type="month"
-                value={`${calendarMonth.getFullYear()}-${String(
-                  calendarMonth.getMonth() + 1
-                ).padStart(2, "0")}`}
-                onChange={(event) => {
-                  const [year, month] = event.target.value
-                    .split("-")
-                    .map(Number);
-
-                  if (year && month) {
-                    setCalendarMonth(new Date(year, month - 1, 1));
-                  }
-                }}
-                className="min-w-40 rounded-lg bg-transparent px-2 py-1 text-center text-base font-semibold text-stone-900 outline-none hover:bg-stone-100 dark:text-stone-100 dark:hover:bg-stone-800"
-              />
+              <select aria-label="Month" className="rounded-lg border border-stone-200 bg-white px-2 py-1 text-sm font-semibold dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100" value={calendarMonth.getMonth()} onChange={(event) => setCalendarMonth(new Date(calendarMonth.getFullYear(), Number(event.target.value), 1))}>
+                {Array.from({ length: 12 }, (_, m) => <option key={m} value={m}>{new Date(2000, m, 1).toLocaleString("en", { month: "long" })}</option>)}
+              </select>
+              <select aria-label="Year" className="rounded-lg border border-stone-200 bg-white px-2 py-1 text-sm font-semibold dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100" value={calendarMonth.getFullYear()} onChange={(event) => setCalendarMonth(new Date(Number(event.target.value), calendarMonth.getMonth(), 1))}>
+                {[...new Set([calendarMonth.getFullYear(), ...Array.from({ length: 8 }, (_, i) => new Date().getFullYear() - 3 + i)])].sort().map((y) => <option key={y}>{y}</option>)}
+              </select>
 
               <button
                 type="button"
@@ -450,7 +356,7 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
                   type="button"
                   onClick={() => setCalendarSelected(key)}
                   aria-pressed={selected}
-                  className={`min-h-17 border-t border-stone-100 p-1 text-left transition hover:bg-indigo-50 dark:border-stone-800 dark:hover:bg-indigo-950/30 ${
+                  className={`flex h-24 flex-col overflow-hidden border-t border-stone-100 p-1 text-left transition hover:bg-indigo-50 dark:border-stone-800 dark:hover:bg-indigo-950/30 ${
                     date.getMonth() !== calendarMonth.getMonth()
                       ? "opacity-45"
                       : ""
@@ -469,7 +375,7 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
                   </span>
 
                   <span className="block space-y-0.5">
-                    {dayTasks.slice(0, 2).map((task) => (
+                    {dayTasks.slice(0, 3).map((task) => (
                       <span
                         key={task.id}
                         title={task.title}
@@ -483,9 +389,9 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
                       </span>
                     ))}
 
-                    {dayTasks.length > 2 && (
+                    {dayTasks.length > 3 && (
                       <span className="block px-1 text-[9px] text-stone-500">
-                        +{dayTasks.length - 2} more
+                        +{dayTasks.length - 3} more
                       </span>
                     )}
                   </span>
@@ -518,12 +424,11 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
             showCreateButton={false}
           />
         ) : (
-          <div>
-            <p className="rounded-xl border border-dashed border-stone-300 p-5 text-center text-sm text-stone-500 dark:border-stone-700">
+          <p className="rounded-xl border border-dashed border-stone-300 p-5 text-center text-sm text-stone-500 dark:border-stone-700">
               No tasks on this date.
             </p>
-
-            <button
+        )}
+        <button
               type="button"
               onClick={() =>
                 onCreateOpen({}, `${calendarSelected}T23:59`)
@@ -533,8 +438,6 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
               <Plus size={16} />
               Add Task
             </button>
-          </div>
-        )}
       </section>
     );
   }
@@ -554,7 +457,7 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
             onClick={() =>
               setShowIndividualTasks((current) => !current)
             }
-            className="mb-4 flex items-center gap-3 text-left"
+            className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-stone-200 bg-gradient-to-r from-indigo-50 to-white px-4 py-3 text-left shadow-sm transition hover:border-indigo-300 dark:border-stone-800 dark:from-indigo-950/40 dark:to-stone-900"
           >
             {showIndividualTasks ? (
               <ChevronDown size={20} />
@@ -571,8 +474,8 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
               Tasks
             </h3>
 
-            <span className="text-sm text-stone-400">
-              {individualTasks.length}
+            <span className="ml-auto rounded-full bg-indigo-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+              {individualTasks.filter((task) => task.status === "Todo").length}
             </span>
           </button>
 
@@ -591,12 +494,13 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
         </div>
 
         <div>
+          <div className="relative">
           <button
             type="button"
             onClick={() =>
               setShowIndependentLists((current) => !current)
             }
-            className="mb-4 flex items-center gap-3 text-left"
+            className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-stone-200 bg-gradient-to-r from-indigo-50 to-white px-4 py-3 text-left shadow-sm transition hover:border-indigo-300 dark:border-stone-800 dark:from-indigo-950/40 dark:to-stone-900"
           >
             {showIndependentLists ? (
               <ChevronDown size={20} />
@@ -613,13 +517,17 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
               Lists
             </h3>
 
-            <span className="text-sm text-stone-400">
+            <span className="ml-auto mr-10 rounded-full bg-indigo-600 px-2.5 py-0.5 text-xs font-semibold text-white">
               {lists.length}
             </span>
           </button>
+          <button type="button" aria-label="Add List" onClick={() => onCreateOpen({ tab: "list" })} className="absolute right-3 top-3 rounded-lg p-1.5 text-indigo-600 hover:bg-indigo-100 dark:text-indigo-300 dark:hover:bg-slate-800"><Plus size={18} /></button>
+          </div>
 
           {showIndependentLists && (
             <div className="ml-8 space-y-5">
+              
+
               {lists.length === 0 && (
                 <p className="text-base text-stone-400">
                   No lists yet.
@@ -630,7 +538,7 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
                 const isExpanded = expandedLists[list.id] ?? true;
 
                 const listTaskCount = tasks.filter(
-                  (task) => task.listId === list.id
+                  (task) => task.listId === list.id && task.status === "Todo"
                 ).length;
 
                 return (
@@ -642,13 +550,23 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
                       <button
                         type="button"
                         onClick={() => toggleList(list.id)}
-                        className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                        aria-expanded={isExpanded}
+                        aria-label={`Show or hide ${list.name}`}
+                        className="rounded-lg p-1 hover:bg-indigo-50 dark:hover:bg-slate-800"
                       >
                         {isExpanded ? (
                           <ChevronDown size={19} />
                         ) : (
                           <ChevronRight size={19} />
                         )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleList(list.id)}
+                        className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-2 py-1 text-left transition-colors hover:bg-indigo-50 dark:hover:bg-slate-800"
+                      >
+                        <span className={`h-3 w-3 shrink-0 rounded-full ${dotColor(list.id)}`} />
 
                         <span className="truncate text-lg font-semibold text-stone-900 dark:text-stone-100">
                           {list.name}
@@ -659,22 +577,7 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
                         </span>
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => renameList(list.id)}
-                        className="rounded-lg px-2 py-1 text-xs text-stone-500 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-200"
-                      >
-                        Edit
-                      </button>
-
-                      <button
-                        type="button"
-                        aria-label={`Delete ${list.name}`}
-                        onClick={() => removeList(list.id)}
-                        className="rounded-lg p-2 text-stone-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
-                      >
-                        <Trash2 size={15} />
-                      </button>
+                      <RowMenu name={list.name} onRename={() => setEditingListId(list.id)} onDelete={() => removeList(list.id)} />
                     </div>
 
                     {isExpanded && (
@@ -697,10 +600,11 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
         </div>
 
         <div>
+          <div className="relative">
           <button
             type="button"
             onClick={() => setShowProjects((current) => !current)}
-            className="mb-4 flex items-center gap-3 text-left"
+            className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-stone-200 bg-gradient-to-r from-indigo-50 to-white px-4 py-3 text-left shadow-sm transition hover:border-indigo-300 dark:border-stone-800 dark:from-indigo-950/40 dark:to-stone-900"
           >
             {showProjects ? (
               <ChevronDown size={20} />
@@ -717,13 +621,17 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
               Projects
             </h3>
 
-            <span className="text-sm text-stone-400">
+            <span className="ml-auto mr-10 rounded-full bg-indigo-600 px-2.5 py-0.5 text-xs font-semibold text-white">
               {projects.length}
             </span>
           </button>
+          <button type="button" aria-label="Add Project" onClick={() => onCreateOpen({ tab: "project" })} className="absolute right-3 top-3 rounded-lg p-1.5 text-indigo-600 hover:bg-indigo-100 dark:text-indigo-300 dark:hover:bg-slate-800"><Plus size={18} /></button>
+          </div>
 
           {showProjects && (
             <div className="ml-8 space-y-5">
+              
+
               {projects.length === 0 && (
                 <p className="text-base text-stone-400">
                   No projects yet.
@@ -734,7 +642,8 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
                 const projectTasks = tasks.filter(
                   (task) =>
                     task.projectId === project.id &&
-                    task.listId === null
+                    task.listId === null &&
+                    task.status === "Todo"
                 );
 
                 const isExpanded =
@@ -749,13 +658,23 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
                       <button
                         type="button"
                         onClick={() => toggleProject(project.id)}
-                        className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                        aria-expanded={isExpanded}
+                        aria-label={`Show or hide ${project.name}`}
+                        className="rounded-lg p-1 hover:bg-indigo-50 dark:hover:bg-slate-800"
                       >
                         {isExpanded ? (
                           <ChevronDown size={19} />
                         ) : (
                           <ChevronRight size={19} />
                         )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleProject(project.id)}
+                        className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-2 py-1 text-left transition-colors hover:bg-indigo-50 dark:hover:bg-slate-800"
+                      >
+                        <span className={`h-3 w-3 shrink-0 rounded-full ${dotColor(project.id)}`} />
 
                         <FolderKanban
                           size={19}
@@ -771,22 +690,7 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
                         </span>
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => renameProject(project.id)}
-                        className="rounded-lg px-2 py-1 text-xs text-stone-500 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-200"
-                      >
-                        Edit
-                      </button>
-
-                      <button
-                        type="button"
-                        aria-label={`Delete ${project.name}`}
-                        onClick={() => removeProject(project.id)}
-                        className="rounded-lg p-2 text-stone-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
-                      >
-                        <Trash2 size={15} />
-                      </button>
+                      <RowMenu name={project.name} onRename={() => setEditingProjectId(project.id)} onDelete={() => removeProject(project.id)} />
                     </div>
 
                     {project.description && (
@@ -813,6 +717,29 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
             </div>
           )}
         </div>
+      {editingListId && (
+        <ListForm
+          initialName={lists.find((l) => l.id === editingListId)?.name}
+          onCancel={() => setEditingListId(null)}
+          onSave={(name) => {
+            const list = lists.find((l) => l.id === editingListId);
+            if (list) void updateList({ ...list, name });
+            setEditingListId(null);
+          }}
+        />
+      )}
+
+      {editingProjectId && (
+        <ProjectForm
+          initialProject={projects.find((p) => p.id === editingProjectId)}
+          onCancel={() => setEditingProjectId(null)}
+          onSave={(name, description) => {
+            const project = projects.find((p) => p.id === editingProjectId);
+            if (project) void updateProject({ ...project, name, description });
+            setEditingProjectId(null);
+          }}
+        />
+      )}
       </section>
     );
   }
@@ -870,73 +797,10 @@ function TaskViews({ view, onCreateOpen }: TaskViewsProps) {
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {filteredTasks.map((task) => (
-            <article
-              key={task.id}
-              className="flex items-start gap-4 rounded-2xl border border-stone-200 bg-white p-5 transition-colors hover:border-indigo-300 dark:border-stone-800 dark:bg-stone-900 dark:hover:border-indigo-500"
-            >
-              <button
-                type="button"
-                onClick={() => toggleTask(task)}
-                className="mt-1 shrink-0 text-stone-400 transition hover:text-emerald-600 dark:text-stone-500"
-                title="Complete task"
-                aria-label={`Complete ${task.title}`}
-              >
-                {task.status === "Completed" ? (
-                  <Check size={21} />
-                ) : (
-                  <Circle size={21} />
-                )}
-              </button>
-
-              <div className="min-w-0 flex-1">
-                <h4 className="text-base font-semibold text-stone-900 dark:text-stone-100">
-                  {task.title}
-                </h4>
-
-                {task.description && (
-                  <p className="mt-2 text-base leading-7 text-stone-500 dark:text-stone-400">
-                    {task.description}
-                  </p>
-                )}
-
-                <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-                  <span
-                    className={`rounded-lg px-3 py-1.5 font-medium ${priorityClass(
-                      task.priority
-                    )}`}
-                  >
-                    {task.priority === "No Priority"
-                      ? task.priority
-                      : `${task.priority} priority`}
-                  </span>
-
-                  {task.deadline && (
-                    <span
-                      className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 ${
-                        isOverdue(task)
-                          ? "bg-red-50 font-medium text-red-700 dark:bg-red-950/60 dark:text-red-300"
-                          : "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300"
-                      }`}
-                    >
-                      <Clock3 size={14} />
-                      {isOverdue(task) ? "Overdue: " : "Due: "}
-                      {new Date(task.deadline).toLocaleString()}
-                    </span>
-                  )}
-
-                  {task.reminder && (
-                    <span className="flex items-center gap-1.5 rounded-lg bg-stone-100 px-3 py-1.5 text-stone-600 dark:bg-stone-800 dark:text-stone-300">
-                      <CalendarDays size={14} />
-                      Reminder: {new Date(task.reminder).toLocaleString()}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+        <TaskSection
+          taskIds={filteredTasks.map((task) => task.id)}
+          showCreateButton={false}
+        />
       )}
     </section>
   );

@@ -203,6 +203,7 @@ function AppShell({
   const [createParent, setCreateParent] = useState<{
     listId?: string | null;
     projectId?: string | null;
+    tab?: "list" | "project";
   }>({});
 
   const [createInitialDeadline, setCreateInitialDeadline] =
@@ -212,6 +213,7 @@ function AppShell({
     parent: {
       listId?: string | null;
       projectId?: string | null;
+      tab?: "list" | "project";
     } = {},
     initialDeadline: string | null = null
   ) {
@@ -249,10 +251,13 @@ function AppShell({
     };
   }
 
-  async function handleCreateTask(draft: TaskDraft) {
+  async function handleCreateTask(
+    draft: TaskDraft,
+    parent: { listId?: string; projectId?: string }
+  ) {
     if (!draft.title.trim()) return;
 
-    await addTask(createTaskRecord(draft, createParent));
+    await addTask(createTaskRecord(draft, parent));
 
     setCreateParent({});
     setCreateInitialDeadline(null);
@@ -350,7 +355,7 @@ function AppShell({
       />
 
       {/* Persistent create button */}
-      <div className="fixed bottom-6 right-6 z-40 sm:bottom-8 sm:right-8">
+      <div className="fixed bottom-5 right-3 z-40">
         <button
           type="button"
           onClick={() => openCreateModal()}
@@ -373,6 +378,8 @@ function AppShell({
           onCreateList={handleCreateList}
           onCreateProject={handleCreateProject}
           initialDeadline={createInitialDeadline}
+          initialTab={createParent.tab}
+          initialParent={createParent}
         />
       )}
     </div>

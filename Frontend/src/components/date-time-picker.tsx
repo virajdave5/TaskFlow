@@ -4,7 +4,7 @@ import { Bell, CalendarDays, ChevronDown } from "lucide-react";
 import { getTaskDateLimits, isWithinTaskDateLimits } from "../utils/task-date-limits";
 
 interface Props {
-  label: "deadline" | "reminder";
+  label: "deadline" | "reminder" | "target date";
   value: string | null;
   onChange: (value: string | null) => void;
 }
@@ -14,7 +14,7 @@ const pad = (n: number | string) => String(n).padStart(2, "0");
 const field = "rounded-lg border border-stone-300 bg-white px-2 py-2 text-center text-sm text-stone-900 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100";
 
 function toParts(value: string | null) {
-  const date = value ? new Date(value) : new Date();
+  const date = value ? new Date(value.length === 10 ? `${value}T00:00` : value) : new Date();
   return {
     day: date.getDate(),
     month: date.getMonth(),
@@ -26,7 +26,7 @@ function toParts(value: string | null) {
 }
 
 export default function DateTimePicker({ label, value, onChange }: Props) {
-  const Icon = label === "deadline" ? CalendarDays : Bell;
+  const Icon = label === "reminder" ? Bell : CalendarDays;
   const [open, setOpen] = useState(false);
   const [p, setP] = useState(() => toParts(value));
   const [error, setError] = useState("");
@@ -46,17 +46,16 @@ export default function DateTimePicker({ label, value, onChange }: Props) {
       return;
     }
     const day = Math.min(p.day, daysInMonth);
-    const next = `${p.year}-${pad(p.month + 1)}-${pad(day)}T${pad((hour % 12) + (p.pm ? 12 : 0))}:${pad(minute)}`;
+    let next = `${p.year}-${pad(p.month + 1)}-${pad(day)}T${pad((hour % 12) + (p.pm ? 12 : 0))}:${pad(minute)}`;
+    if (label === "target date") next = next.slice(0, 10);
     const limits = getTaskDateLimits();
-    if (next !== value?.slice(0, 16) && !isWithinTaskDateLimits(next, limits.min, limits.max)) {
+    if (next !== value?.slice(0, 16) && !isWithinTaskDateLimits(label === "target date" ? `${next}T23:59` : next, limits.min, limits.max)) {
       setError("Choose a date from today up to one year ahead.");
       return;
     }
     onChange(next);
     setOpen(false);
   }
-
-  const digits = (text: string) => text.replace(/\D/g, "").slice(0, 2);
 
   return (
     <div>
@@ -67,7 +66,7 @@ export default function DateTimePicker({ label, value, onChange }: Props) {
       >
         <Icon size={18} />
         <span className="flex-1">
-          {value ? `${label === "deadline" ? "Deadline" : "Reminder"}: ${new Date(value).toLocaleString()}` : `Add ${label}`}
+          {value ? `${label[0].toUpperCase() + label.slice(1)}: ${label === "target date" ? new Date(`${value}T00:00`).toLocaleDateString() : new Date(value).toLocaleString()}` : `Add ${label}`}
         </span>
         <ChevronDown size={16} />
       </button>
@@ -83,7 +82,9 @@ export default function DateTimePicker({ label, value, onChange }: Props) {
               <select aria-label="Month" className={`${field} flex-1`} value={p.month} onChange={(e) => set({ month: Number(e.target.value) })}>
                 {months.map((name, i) => <option key={name} value={i}>{name}</option>)}
               </select>
-              <input aria-label="Year" type="number" className={`${field} w-24`} value={p.year} onChange={(e) => set({ year: e.target.value.slice(0, 4) })} />
+              <select aria-label="Year" className={`${field} w-24`} value={p.year} onChange={(e) => set({ year: e.target.value })}>
+                {[...new Set([Number(p.year), new Date().getFullYear(), new Date().getFullYear() + 1])].sort().map((y) => <option key={y}>{y}</option>)}
+              </select>
             </div>
             <div className="grid grid-cols-7 gap-0.5 text-center text-xs">
               {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i} className="text-stone-400">{d}</span>)}
@@ -92,10 +93,14 @@ export default function DateTimePicker({ label, value, onChange }: Props) {
                 <button key={d} type="button" onClick={() => set({ day: d })} className={`h-8 rounded-lg ${p.day === d ? "bg-indigo-600 text-white" : "text-stone-800 hover:bg-indigo-50 dark:text-stone-100 dark:hover:bg-slate-800"}`}>{d}</button>
               ))}
             </div>
-            <div className="mt-3 flex items-center justify-center gap-2">
-              <input aria-label="Hour" inputMode="numeric" className={`${field} w-14`} value={p.hour} onFocus={(e) => e.target.select()} onChange={(e) => set({ hour: digits(e.target.value) })} />
+            <div className={label === "target date" ? "hidden" : "mt-3 flex items-center justify-center gap-2"}>
+              <select aria-label="Hour" className={`${field} w-16`} value={p.hour} onChange={(e) => set({ hour: e.target.value })}>
+                {Array.from({ length: 12 }, (_, i) => pad(i + 1)).map((v) => <option key={v}>{v}</option>)}
+              </select>
               <span>:</span>
-              <input aria-label="Minute" inputMode="numeric" className={`${field} w-14`} value={p.minute} onFocus={(e) => e.target.select()} onChange={(e) => set({ minute: digits(e.target.value) })} />
+              <select aria-label="Minute" className={`${field} w-16`} value={p.minute} onChange={(e) => set({ minute: e.target.value })}>
+                {Array.from({ length: 60 }, (_, i) => pad(i + 0)).map((v) => <option key={v}>{v}</option>)}
+              </select>
               {["AM", "PM"].map((m) => (
                 <button key={m} type="button" aria-pressed={p.pm === (m === "PM")} onClick={() => set({ pm: m === "PM" })} className={p.pm === (m === "PM") ? "rounded-lg bg-indigo-600 px-3 py-2 text-sm text-white" : field}>{m}</button>
               ))}

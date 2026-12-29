@@ -45,7 +45,7 @@ function TaskForm({ initialTask, onSave, onCancel }: TaskFormProps) {
   const dateLimits = getTaskDateLimits();
 
   const inputStyles =
-    "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-blue-400 dark:focus:ring-blue-950";
+    "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-950";
 
   const labelStyles =
     "block text-sm font-semibold text-slate-700 dark:text-slate-200";
@@ -147,8 +147,8 @@ function TaskForm({ initialTask, onSave, onCancel }: TaskFormProps) {
                   onClick={() => setPriority(item)}
                   className={`rounded-xl border px-2 py-3 text-sm font-medium transition ${
                     selected
-                      ? "border-blue-700 bg-blue-700 text-white shadow-sm dark:border-blue-400 dark:bg-blue-400 dark:text-slate-950"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                      ? "border-indigo-700 bg-indigo-700 text-white shadow-sm dark:border-indigo-400 dark:bg-indigo-400 dark:text-slate-950"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                   }`}
                 >
                   {item}
@@ -212,7 +212,7 @@ function TaskForm({ initialTask, onSave, onCancel }: TaskFormProps) {
           <button
             type="submit"
             disabled={!title.trim()}
-            className="rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-blue-400 dark:text-slate-950 dark:hover:bg-blue-300"
+            className="rounded-xl bg-indigo-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-indigo-400 dark:text-slate-950 dark:hover:bg-indigo-300"
           >
             {initialTask ? "Save changes" : "Create task"}
           </button>

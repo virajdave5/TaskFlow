@@ -109,3 +109,11 @@ select {
     transition-duration: 0.01ms !important;
   }
 }
+
+.dark { color-scheme: dark; }
+.dark input:focus, .dark textarea:focus { background-color: #292524 !important; color: #f5f5f4 !important; }
+.tick-pop { animation: tick-pop .45s ease; }
+.tick-draw polyline, .tick-draw path { stroke-dasharray: 24; animation: tick-draw .4s ease; }
+@keyframes tick-pop { 50% { transform: scale(1.35); } }
+@keyframes tick-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .tick-pop, .tick-draw path { animation: none; } }

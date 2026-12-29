@@ -1,9 +1,9 @@
+
 # Secrets and environment files
 .env
 .env.*
 !.env.example
 **/appsettings*.json
-!backend/taskflow-api/appsettings.json
 
 # Node.js
 **/node_modules/
@@ -30,7 +30,7 @@ Thumbs.db
 # Postman local settings
 .postman/
 
-# Old root-level .NET scaffold (actual backend is in backend/taskflow-api)
+# Old root-level .NET scaffold
 /Program.cs
 /Properties/
 /TASKFLO - 2.0.csproj

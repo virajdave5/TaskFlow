@@ -47,7 +47,7 @@ function Sidebar({
         </h1>
 
         <p className="mt-1.5 text-xs font-medium tracking-wide text-stone-500 dark:text-stone-400">
-          Make room for what matters.
+          Small steps, real progress.
         </p>
       </button>
 

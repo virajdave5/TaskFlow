@@ -48,7 +48,11 @@ public class ProjectsController : ControllerBase
         {
             UserId = userId,
             Name = request.Name.Trim(),
-            Description = request.Description.Trim()
+            Description = request.Description.Trim(),
+            TargetDate = request.TargetDate,
+            Notes = request.Notes,
+            Status = request.Status,
+            IsPinned = request.IsPinned
         };
 
         _context.Projects.Add(project);
@@ -74,6 +78,10 @@ public class ProjectsController : ControllerBase
 
         project.Name = request.Name.Trim();
         project.Description = request.Description.Trim();
+        project.TargetDate = request.TargetDate;
+        project.Notes = request.Notes;
+        project.Status = request.Status;
+        project.IsPinned = request.IsPinned;
         project.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
