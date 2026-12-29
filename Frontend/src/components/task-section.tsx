@@ -12,6 +12,7 @@ import {
 } from "../utils/task-date-limits";
 
 interface TaskSectionProps {
+  quickAdd?: boolean;
   listId?: string | null;
   projectId?: string | null;
   taskIds?: string[];
@@ -27,6 +28,7 @@ interface TaskSectionProps {
 }
 
 function TaskSection({
+  quickAdd,
   listId = null,
   projectId = null,
   taskIds,
@@ -46,6 +48,7 @@ function TaskSection({
   const [priority, setPriority] = useState<TaskPriority>("No Priority");
   const [reminder, setReminder] = useState("");
   const [deadline, setDeadline] = useState("");
+  const [quickTitle, setQuickTitle] = useState("");
   const [completingId, setCompletingId] = useState<string | null>(null);
   const [showPriority, setShowPriority] = useState(false);
   const [showCompleted, setShowCompleted] = useState(false);
@@ -152,6 +155,18 @@ function TaskSection({
     setDateError("");
     setShowPriority(false);
     setIsFormOpen(true);
+  }
+
+  function addQuickTask() {
+    const title = quickTitle.trim();
+    if (!title) return;
+    const stamp = new Date().toISOString();
+    setQuickTitle("");
+    void addTask({
+      id: crypto.randomUUID(), projectId: projectId ?? null, listId: listId ?? null, title, description: "",
+      priority: "No Priority", status: "Todo", reminder: null, deadline: null, completedAt: null,
+      createdAt: stamp, updatedAt: stamp,
+    });
   }
 
   function openEditForm(task: Task) {
@@ -357,7 +372,8 @@ function TaskSection({
   return (
     <div className="space-y-5">
       {showCreateButton && (
-        <button
+        quickAdd ? (<input aria-label="Add a task" value={quickTitle} maxLength={200} placeholder="+ Add a task, press Enter" onChange={(event) => setQuickTitle(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") addQuickTask(); }} className="w-full border-b border-stone-200 bg-transparent px-2 py-2 font-semibold outline-none placeholder:text-indigo-600 focus:border-indigo-500 dark:border-stone-700" />) : (
+<button
           type="button"
           onClick={openCreateForm}
           className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-indigo-600 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-slate-800"
@@ -365,6 +381,7 @@ function TaskSection({
           <Plus size={18} />
           Add Task
         </button>
+)
       )}
 
       <div>

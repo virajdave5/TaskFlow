@@ -15,10 +15,10 @@ export function ProjectSummary({ project }: { project: Project }) {
 
   return (
     <div className="mt-3">
-      <div className="h-2 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-700">
-        <div className="h-full rounded-full bg-indigo-600 transition-all" style={{ width: `${percent}%` }} />
+      <div className="h-3.5 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-700">
+        <div className="h-full rounded-full bg-green-600 transition-all" style={{ width: `${percent}%` }} />
       </div>
-      <p className={`mt-1.5 text-xs ${late ? "text-red-600" : "text-stone-500"}`}>
+      <p className={`mt-1.5 text-sm font-bold ${late ? "text-red-600" : "text-stone-600 dark:text-stone-300"}`}>
         {done} of {own.length} done · {percent}% · {project.status || "Active"}
         {days !== null && (days < 0 ? ` · ${-days} days past target` : ` · ${days} days left`)}
       </p>

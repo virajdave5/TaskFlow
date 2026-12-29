@@ -33,9 +33,9 @@ function Workspace({
   const sectionTitle = activeSection === "All" ? "Tasks" : activeSection;
 
   return (
-    <main className="min-h-screen min-w-0 flex-1 bg-white px-5 py-7 transition-colors duration-200 dark:bg-stone-950 sm:px-8 sm:py-9 lg:px-12 lg:py-10">
+    <main className="min-h-screen min-w-0 flex-1 bg-white px-5 py-7 transition-colors duration-200 dark:bg-stone-950 sm:px-8 sm:py-6 lg:px-12 lg:py-10">
       <div className="mx-auto w-full max-w-[1600px]">
-        <header className="mb-8 border-b border-stone-100 pb-6 dark:border-stone-800 sm:mb-10">
+        <header className="mb-4">
           <h2 className="text-3xl font-bold tracking-tight text-stone-950 dark:text-white sm:text-4xl">
             {sectionTitle}
             <span className="text-indigo-600 dark:text-indigo-400">.</span>

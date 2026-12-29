@@ -47,16 +47,16 @@ function ProjectDetailPage({
   }
 
   return (
-    <section className="mt-8">
+    <section>
       <button
         onClick={onBack}
-        className="mb-7 inline-flex items-center gap-2 text-base font-medium text-stone-500 transition hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
+        className="mb-3 inline-flex items-center gap-2 text-base font-medium text-stone-500 transition hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
       >
         <ArrowLeft size={18} />
         Back to Projects
       </button>
 
-      <div className="rounded-2xl border border-stone-200 bg-white p-6 md:p-8 dark:border-stone-800 dark:bg-stone-900">
+      <div className="rounded-2xl border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
         {isEditingProject ? (
           <div className="max-w-2xl space-y-5">
             <div>
@@ -134,22 +134,16 @@ function ProjectDetailPage({
         )}
       </div>
 
-      <div className="mb-6 mt-10">
-        <h3 className="text-2xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">
-          Project Tasks
-        </h3>
-
-        <p className="mt-2 text-base text-stone-500 dark:text-stone-400">
-          Manage tasks belonging to this project.
-        </p>
-      </div>
-
+      <div className="mt-4 grid items-start gap-6 lg:grid-cols-2">
+      <div className="lg:order-2">
       <ProjectControls project={project} onChange={onProjectUpdate} />
+      </div>
 
       <TaskSection
         projectId={project.id}
         onCreateOpen={onCreateOpen}
       />
+      </div>
     </section>
   );
 }

@@ -1,20 +1,20 @@
-
 import { useState } from "react";
 import {
   Plus,
   FolderOpen,
   Trash2,
   ArrowRight,
-  Pin,
 } from "lucide-react";
 
-import { ProjectSummary } from "../components/project-extras";
 import ProjectDetailPage from "./project-detail-page";
 import type { Project } from "../types/project";
 import { useAppData } from "../services/app-data-hooks";
 
 interface ProjectsPageProps {
-  onCreateOpen?: (parent?: { listId?: string | null; projectId?: string | null; tab?: "project" }) => void;
+  onCreateOpen?: (parent?: {
+    listId?: string | null;
+    projectId?: string | null;
+  }) => void;
 }
 
 function ProjectsPage({ onCreateOpen }: ProjectsPageProps) {
@@ -25,6 +25,7 @@ function ProjectsPage({ onCreateOpen }: ProjectsPageProps) {
   } = useAppData();
 
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+
   function handleDeleteProject(project: Project) {
     const confirmed = window.confirm(
       `Are you sure you want to delete "${project.name}"?`
@@ -68,8 +69,8 @@ function ProjectsPage({ onCreateOpen }: ProjectsPageProps) {
 
         <button
           type="button"
-          onClick={() => onCreateOpen?.({ tab: "project" })}
-          className="flex items-center gap-2 rounded-xl bg-indigo-700 px-5 py-3 text-base font-medium text-white transition hover:bg-indigo-600 dark:bg-indigo-400 dark:text-slate-950 dark:hover:bg-indigo-300"
+          onClick={() => onCreateOpen?.()}
+          className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-base font-medium text-white transition hover:bg-indigo-700 dark:bg-indigo-400 dark:text-slate-950 dark:hover:bg-indigo-300"
         >
           <Plus size={18} />
           New Project
@@ -95,8 +96,8 @@ function ProjectsPage({ onCreateOpen }: ProjectsPageProps) {
 
           <button
             type="button"
-            onClick={() => onCreateOpen?.({ tab: "project" })}
-            className="mt-6 flex items-center gap-2 rounded-xl bg-indigo-700 px-5 py-3 text-base font-medium text-white transition hover:bg-indigo-600 dark:bg-indigo-400 dark:text-slate-950 dark:hover:bg-indigo-300"
+            onClick={() => onCreateOpen?.()}
+            className="mt-6 flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-base font-medium text-white transition hover:bg-indigo-700 dark:bg-indigo-400 dark:text-slate-950 dark:hover:bg-indigo-300"
           >
             <Plus size={17} />
             Create Project
@@ -104,35 +105,32 @@ function ProjectsPage({ onCreateOpen }: ProjectsPageProps) {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {[...projects].sort((a, b) => Number(b.isPinned ?? false) - Number(a.isPinned ?? false)).map((project) => (
+          {projects.map((project) => (
             <article
               key={project.id}
-              className="group rounded-2xl border border-stone-200 bg-white p-6 transition duration-200 hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-md dark:border-stone-800 dark:bg-stone-900 dark:hover:border-stone-700"
+              className="group rounded-2xl border border-stone-200 bg-white p-6 transition duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md dark:border-stone-800 dark:bg-stone-900 dark:hover:border-indigo-900"
             >
               <div className="mb-6 flex items-start justify-between">
-                <div className="rounded-xl bg-stone-100 p-3 dark:bg-stone-800">
+                <div className="rounded-xl bg-indigo-50 p-3 dark:bg-indigo-950/40">
                   <FolderOpen
                     size={23}
-                    className="text-stone-700 dark:text-stone-300"
+                    className="text-indigo-600 dark:text-indigo-400"
                   />
                 </div>
 
-                <div className="flex items-center gap-1">
-                  <button type="button" aria-label={`${project.isPinned ? "Unpin" : "Pin"} ${project.name}`} onClick={() => updateProject({ ...project, isPinned: !project.isPinned })} className="rounded-lg p-2 text-indigo-600 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-stone-800">
-                    <Pin size={17} fill={project.isPinned ? "currentColor" : "none"} />
-                  </button>
-                  <button
-                    onClick={() => handleDeleteProject(project)}
-                    title="Delete project"
-                    aria-label={`Delete ${project.name}`}
-                    className="rounded-lg p-2 text-stone-400 transition hover:bg-red-50 hover:text-red-600 dark:text-stone-500 dark:hover:bg-red-950/40 dark:hover:text-red-400"
-                  >
-                    <Trash2 size={17} />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteProject(project)}
+                  title="Delete project"
+                  aria-label={`Delete ${project.name}`}
+                  className="rounded-lg p-2 text-stone-400 transition hover:bg-red-50 hover:text-red-600 dark:text-stone-500 dark:hover:bg-red-950/40 dark:hover:text-red-400"
+                >
+                  <Trash2 size={17} />
+                </button>
               </div>
 
               <button
+                type="button"
                 onClick={() => setSelectedProject(project)}
                 className="block w-full text-left"
               >
@@ -144,16 +142,14 @@ function ProjectsPage({ onCreateOpen }: ProjectsPageProps) {
                   {project.description || "No description provided."}
                 </p>
 
-                <ProjectSummary project={project} />
-
-                <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-4 dark:border-stone-800">
+                <div className="mt-6 flex items-center justify-between border-t border-stone-100 pt-4 dark:border-stone-800">
                   <span className="text-sm font-medium text-stone-500 dark:text-stone-400">
                     Open project
                   </span>
 
                   <ArrowRight
                     size={18}
-                    className="text-stone-400 transition group-hover:translate-x-1 group-hover:text-stone-900 dark:text-stone-500 dark:group-hover:text-stone-100"
+                    className="text-stone-400 transition group-hover:translate-x-1 group-hover:text-indigo-600 dark:text-stone-500 dark:group-hover:text-indigo-400"
                   />
                 </div>
               </button>
@@ -161,7 +157,6 @@ function ProjectsPage({ onCreateOpen }: ProjectsPageProps) {
           ))}
         </div>
       )}
-
     </section>
   );
 }

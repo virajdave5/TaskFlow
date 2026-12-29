@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap");
 
 @import "tailwindcss";
 
@@ -117,3 +118,7 @@ select {
 @keyframes tick-pop { 50% { transform: scale(1.35); } }
 @keyframes tick-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .tick-pop, .tick-draw path { animation: none; } }
+
+html { font-size: 17px; }
+body, button, input, textarea, select { font-family: "Nunito", system-ui, sans-serif !important; }
+body { font-weight: 600; }
