@@ -30,7 +30,7 @@ export default function ListForm({
         className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl dark:bg-gray-900"
       >
         <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-          {initialName ? "Rename list" : "Create list"}
+          {initialName ? "Edit list" : "Create list"}
         </h2>
 
         <label className="mt-6 block text-sm font-medium text-gray-700 dark:text-gray-300">

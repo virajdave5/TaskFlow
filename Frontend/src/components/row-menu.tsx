@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 
-const colors = ["bg-indigo-500", "bg-orange-500", "bg-emerald-500", "bg-pink-500", "bg-sky-500"];
+const colors = ["bg-blue-500", "bg-orange-500", "bg-emerald-500", "bg-pink-500", "bg-sky-500"];
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const dotColor = (id: string) =>
@@ -17,7 +17,7 @@ export default function RowMenu({ name, onRename, onDelete }: { name: string; on
       </button>
       {open && (
         <div className="absolute right-0 z-20 w-36 overflow-hidden rounded-xl border border-stone-200 bg-white py-1 shadow-lg dark:border-stone-700 dark:bg-stone-900">
-          <button type="button" className={item} onClick={() => { setOpen(false); onRename(); }}>Rename</button>
+          <button type="button" className={item} onClick={() => { setOpen(false); onRename(); }}>Edit</button>
           <button type="button" className={`${item} text-red-600`} onClick={() => { setOpen(false); onDelete(); }}>Delete</button>
         </div>
       )}

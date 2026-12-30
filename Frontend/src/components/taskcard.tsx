@@ -39,7 +39,7 @@ function TaskCard({ task, onToggle, onEdit }: TaskCardProps) {
       tabIndex={0}
       onClick={() => onEdit(task)}
       onKeyDown={handleKeyDown}
-      className="group flex w-full cursor-pointer items-center gap-4 rounded-xl px-4 py-4 text-left transition-all duration-200 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:hover:bg-slate-800"
+      className="group flex w-full cursor-pointer items-center gap-4 rounded-xl px-4 py-4 text-left transition-all duration-200 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-slate-800"
     >
       <button
         type="button"
@@ -59,7 +59,7 @@ function TaskCard({ task, onToggle, onEdit }: TaskCardProps) {
           <Circle
             size={23}
             strokeWidth={1.7}
-            className="text-slate-400 transition-colors duration-200 group-hover:text-indigo-600"
+            className="text-slate-400 transition-colors duration-200 group-hover:text-blue-600"
           />
         )}
       </button>

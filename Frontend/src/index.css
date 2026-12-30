@@ -1,4 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Fredoka:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap");
 
 @import "tailwindcss";
 
@@ -122,3 +123,84 @@ select {
 html { font-size: 17px; }
 body, button, input, textarea, select { font-family: "Nunito", system-ui, sans-serif !important; }
 body { font-weight: 600; }
+
+html { font-size: 17.5px; }
+body { line-height: 1.65; letter-spacing: 0.012em; }
+button { transition: transform .15s ease, background-color .15s ease; }
+button:active { transform: scale(.95); }
+.confetti { position: fixed; top: -12px; width: 9px; height: 14px; border-radius: 3px; z-index: 100; pointer-events: none; animation: confetti 1.8s ease-in forwards; }
+@keyframes confetti { to { transform: translateY(105vh) rotate(720deg); } }
+
+/* Softer blue */
+@theme {
+  --color-blue-600: #3b82f6;
+  --color-blue-700: #2f73e6;
+}
+
+/* Dark mode: grey-black page with black cards */
+.dark {
+  --color-stone-950: #1f1f1f;
+  --color-stone-900: #111112;
+  --color-stone-800: #2a2a2b;
+  --color-stone-700: #3c3d3f;
+}
+.dark input:focus, .dark textarea:focus { background-color: #2a2a2b !important; }
+
+.dark { color: #e7e5e4; }
+
+/* Solid blue and readable dark-mode headings */
+@theme {
+  --color-blue-500: #2f6fe8;
+  --color-blue-600: #2a66e3;
+  --color-blue-700: #2255c7;
+}
+.dark { color: #e8e8e8; }
+
+
+/* Bold, lively section names */
+aside nav button, main h3 {
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em;
+}
+aside nav button { font-size: 1.2rem !important; animation: slide-in .45s ease backwards; }
+aside nav button:nth-child(2) { animation-delay: .05s; }
+aside nav button:nth-child(3) { animation-delay: .1s; }
+aside nav button:nth-child(4) { animation-delay: .15s; }
+aside nav button:nth-child(5) { animation-delay: .2s; }
+aside nav button:nth-child(6) { animation-delay: .25s; }
+aside nav button svg { transition: transform .2s ease; }
+@keyframes slide-in { from { opacity: 0; transform: translateX(-18px); } }
+@media (prefers-reduced-motion: reduce) {
+  aside nav button, aside nav button:hover span, main h3:hover { animation: none; }
+}
+
+/* Playful curvy font for the logo, section names and headings */
+aside button, aside button span, h1, h2, h3, h4 {
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif !important;
+  letter-spacing: 0.01em;
+}
+aside nav button { font-size: 1.25rem; font-weight: 700; }
+aside nav button svg { width: 24px; height: 24px; }
+
+/* Softer weights: page headings, then sidebar, then body text */
+body { font-weight: 500; }
+.font-semibold { font-weight: 500 !important; }
+.font-bold { font-weight: 600 !important; }
+.font-extrabold { font-weight: 700 !important; }
+h1, h2, h3, h4 { font-weight: 700 !important; }
+aside nav button { font-weight: 600 !important; }
+aside button, aside button:active, aside button:hover { transform: none !important; }
+
+/* Clear steps: headings 700, sidebar 500, everything else 400 to 600 */
+body { font-weight: 400 !important; }
+.font-medium, .font-semibold { font-weight: 500 !important; }
+.font-bold { font-weight: 500 !important; }
+.font-extrabold { font-weight: 600 !important; }
+h1, h2, h3, h4, h1.font-extrabold, h2.font-extrabold, h3.font-extrabold, h4.font-extrabold { font-weight: 700 !important; }
+aside nav button, aside nav button span { font-weight: 500 !important; }
+h1.font-bold, h2.font-bold, h3.font-bold, h2.font-semibold, h3.font-semibold { font-weight: 700 !important; }
+
+/* Lighter headings and logo */
+h1, h2, h3, h4, h1.font-bold, h2.font-bold, h3.font-bold, h2.font-semibold, h3.font-semibold, h1.font-extrabold, h2.font-extrabold, h3.font-extrabold, h4.font-extrabold { font-weight: 600 !important; }
+aside > button, aside > button *, aside > div h1, aside > button h1 { font-weight: 600 !important; }

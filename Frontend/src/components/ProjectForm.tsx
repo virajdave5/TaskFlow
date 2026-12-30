@@ -99,7 +99,7 @@ function ProjectForm({
           <button
             type="submit"
             disabled={!name.trim()}
-            className="rounded-xl bg-indigo-700 px-6 py-3 text-base font-medium text-white transition hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-indigo-400 dark:text-slate-950 dark:hover:bg-indigo-300"
+            className="rounded-xl bg-blue-700 px-6 py-3 text-base font-medium text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-blue-400 dark:text-slate-950 dark:hover:bg-blue-300"
           >
             {initialProject ? "Save changes" : "Create project"}
           </button>

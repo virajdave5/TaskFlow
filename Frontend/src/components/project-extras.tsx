@@ -48,12 +48,12 @@ export function ProjectControls({ project, onChange }: { project: Project; onCha
         rows={4}
         maxLength={5000}
         defaultValue={project.notes ?? ""}
-        placeholder="Notes, ideas and links (saved when you click away)"
+        placeholder="Notes, ideas and links (saved when you click away)."
         className={`${box} w-full`}
         onBlur={(e) => { if (e.target.value !== (project.notes ?? "")) onChange({ ...project, notes: e.target.value }); }}
       />
       {links.map((url) => (
-        <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="block truncate text-sm text-indigo-600 underline dark:text-indigo-300">{url}</a>
+        <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="block truncate text-sm text-blue-600 underline dark:text-blue-300">{url}</a>
       ))}
     </div>
   );

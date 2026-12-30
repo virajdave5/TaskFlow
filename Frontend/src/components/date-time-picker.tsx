@@ -61,12 +61,12 @@ export default function DateTimePicker({ label, value, onChange }: Props) {
     <div>
       <button
         type="button"
-        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-stone-600 transition-colors hover:bg-indigo-50 hover:text-indigo-700 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-indigo-300"
+        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-stone-600 transition-colors hover:bg-blue-50 hover:text-blue-700 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-blue-300"
         onClick={() => { setP(toParts(value)); setError(""); setOpen(true); }}
       >
         <Icon size={18} />
         <span className="flex-1">
-          {value ? `${label[0].toUpperCase() + label.slice(1)}: ${label === "target date" ? new Date(`${value}T00:00`).toLocaleDateString() : new Date(value).toLocaleString()}` : `Add ${label}`}
+          {value ? `${label[0].toUpperCase() + label.slice(1)}: ${label === "target date" ? new Date(`${value}T00:00`).toLocaleDateString() : new Date(value).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })}` : `Add ${label}`}
         </span>
         <ChevronDown size={16} />
       </button>
@@ -90,7 +90,7 @@ export default function DateTimePicker({ label, value, onChange }: Props) {
               {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i} className="text-stone-400">{d}</span>)}
               {Array.from({ length: offset }, (_, i) => <span key={`blank-${i}`} />)}
               {Array.from({ length: daysInMonth }, (_, i) => i + 1).map((d) => (
-                <button key={d} type="button" onClick={() => set({ day: d })} className={`h-8 rounded-lg ${p.day === d ? "bg-indigo-600 text-white" : "text-stone-800 hover:bg-indigo-50 dark:text-stone-100 dark:hover:bg-slate-800"}`}>{d}</button>
+                <button key={d} type="button" onClick={() => set({ day: d })} className={`h-8 rounded-lg ${p.day === d ? "bg-blue-600 text-white" : "text-stone-800 hover:bg-blue-50 dark:text-stone-100 dark:hover:bg-slate-800"}`}>{d}</button>
               ))}
             </div>
             <div className={label === "target date" ? "hidden" : "mt-3 flex items-center justify-center gap-2"}>
@@ -102,13 +102,13 @@ export default function DateTimePicker({ label, value, onChange }: Props) {
                 {Array.from({ length: 60 }, (_, i) => pad(i + 0)).map((v) => <option key={v}>{v}</option>)}
               </select>
               {["AM", "PM"].map((m) => (
-                <button key={m} type="button" aria-pressed={p.pm === (m === "PM")} onClick={() => set({ pm: m === "PM" })} className={p.pm === (m === "PM") ? "rounded-lg bg-indigo-600 px-3 py-2 text-sm text-white" : field}>{m}</button>
+                <button key={m} type="button" aria-pressed={p.pm === (m === "PM")} onClick={() => set({ pm: m === "PM" })} className={p.pm === (m === "PM") ? "rounded-lg bg-blue-600 px-3 py-2 text-sm text-white" : field}>{m}</button>
               ))}
             </div>
             {error && <p role="alert" className="mt-2 text-xs text-red-600">{error}</p>}
             <div className="mt-4 flex justify-end gap-2">
               <button type="button" className={field} onClick={() => setOpen(false)}>Cancel</button>
-              <button type="button" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white" onClick={confirm}>Confirm</button>
+              <button type="button" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white" onClick={confirm}>Confirm</button>
             </div>
           </div>
         </div>,

@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { ChevronDown, MoreHorizontal, Trash2 } from "lucide-react";
-import { dotColor } from "./row-menu";
+import CompleteTick from "./complete-tick";
 import type { TaskList } from "../types/tasklist";
 
 interface ListCardProps {
@@ -35,12 +35,13 @@ function ListCard({
   return (
     <div className="overflow-visible rounded-2xl border border-stone-200 bg-white transition-colors duration-200 dark:border-stone-700 dark:bg-stone-900">
       <div className="flex items-center justify-between gap-3 p-5">
+        <CompleteTick listId={list.id} />
         <button
           type="button"
           onClick={() => setIsExpanded((current) => !current)}
           aria-expanded={isExpanded}
           aria-label={`Show or hide ${list.name}`}
-          className="rounded-lg p-1 hover:bg-indigo-50 dark:hover:bg-slate-800"
+          className="rounded-lg p-1 hover:bg-blue-50 dark:hover:bg-slate-800"
         >
           <ChevronDown
             size={20}
@@ -53,10 +54,8 @@ function ListCard({
         <button
           type="button"
           onClick={() => setIsExpanded((current) => !current)}
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-2 py-1 text-left transition-colors hover:bg-indigo-50 dark:hover:bg-slate-800"
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-2 py-1 text-left transition-colors hover:bg-blue-50 dark:hover:bg-slate-800"
         >
-
-          <span className={`h-3 w-3 shrink-0 rounded-full ${dotColor(list.id)}`} />
           <span className="truncate text-base font-semibold text-stone-900 dark:text-stone-100">
             {list.name}
           </span>
@@ -84,7 +83,7 @@ function ListCard({
                 onClick={handleRename}
                 className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-stone-700 transition-colors hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-800"
               >
-                Rename
+                Edit
               </button>
 
               <button

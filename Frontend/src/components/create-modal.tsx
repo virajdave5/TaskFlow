@@ -63,10 +63,10 @@ function TaskSettings({
   const [showDetails, setShowDetails] = useState(false);
   const [showPriority, setShowPriority] = useState(false);
     const optionStyles =
-    "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-stone-600 transition-colors hover:bg-indigo-50 hover:text-indigo-700 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-indigo-300";
+    "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-stone-600 transition-colors hover:bg-blue-50 hover:text-blue-700 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-blue-300";
 
   const inputStyles =
-    "w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-base text-stone-900 outline-none transition focus:border-indigo-500 focus:bg-white dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:focus:border-indigo-400";
+    "w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-base text-stone-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:focus:border-blue-400";
 
   function update(patch: Partial<TaskDraft>) {
     onChange({ ...value, ...patch });
@@ -114,7 +114,7 @@ function TaskSettings({
       >
         <Flag size={18} />
         <span className="flex-1">Priority</span>
-        <span className="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">
+        <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
           {value.priority}
         </span>
         <ChevronDown size={16} className={showPriority ? "rotate-180" : ""} />
@@ -134,8 +134,8 @@ function TaskSettings({
               }}
               className={`rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
                 value.priority === priority
-                  ? "border-indigo-600 bg-indigo-600 text-white shadow-sm"
-                  : "border-stone-200 bg-white text-stone-700 hover:border-indigo-300 hover:bg-indigo-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:border-indigo-500"
+                  ? "border-blue-600 bg-blue-600 text-white shadow-sm"
+                  : "border-stone-200 bg-white text-stone-700 hover:border-blue-300 hover:bg-blue-50 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200 dark:hover:border-blue-500"
               }`}
             >
               {priority}
@@ -186,7 +186,7 @@ function TaskEntry({
             setShowSettings((current) => !current)
           }
           aria-label="Task options"
-          className="rounded-lg p-2 text-stone-400 transition hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-stone-700 dark:hover:text-indigo-300"
+          className="rounded-lg p-2 text-stone-400 transition hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-stone-700 dark:hover:text-blue-300"
         >
           <ChevronDown
             size={16}
@@ -257,7 +257,7 @@ function CreateModal({
     useState<TaskDraft>(emptyTask());
 
   const inputStyles =
-    "w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-base text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-indigo-500 focus:bg-white dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:focus:border-indigo-400";
+    "w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-base text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-blue-500 focus:bg-white dark:border-stone-700 dark:bg-stone-800 dark:text-white dark:focus:border-blue-400";
 
   function addListTask() {
     if (!newListTask.title.trim()) return;
@@ -345,7 +345,7 @@ function CreateModal({
       <div className="w-full max-w-xl overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xl dark:border-stone-700 dark:bg-stone-900">
         <div className="flex items-center justify-between px-6 pb-4 pt-6">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-600 dark:text-blue-400">
               TaskFlow
             </p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-stone-900 dark:text-white">
@@ -371,8 +371,8 @@ function CreateModal({
               onClick={() => setActiveTab(id)}
               className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold transition-all ${
                 activeTab === id
-                  ? "bg-indigo-700 text-white shadow-md shadow-indigo-700/15"
-                  : "bg-stone-100 text-stone-600 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700 dark:hover:text-indigo-300"
+                  ? "bg-blue-700 text-white shadow-md shadow-blue-700/15"
+                  : "bg-stone-100 text-stone-600 hover:bg-blue-50 hover:text-blue-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:bg-stone-700 dark:hover:text-blue-300"
               }`}
             >
               <Icon size={17} />
@@ -397,7 +397,7 @@ function CreateModal({
                   if (event.key === "Enter") saveTask();
                 }}
                 placeholder="What needs to get done?"
-                className="w-full rounded-xl border border-stone-200 bg-white px-4 py-4 text-xl font-semibold text-stone-900 outline-none placeholder:font-normal placeholder:text-stone-400 focus:border-indigo-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
+                className="w-full rounded-xl border border-stone-200 bg-white px-4 py-4 text-xl font-semibold text-stone-900 outline-none placeholder:font-normal placeholder:text-stone-400 focus:border-blue-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
               />
 
               <div role="radiogroup" aria-label="Save to">
@@ -414,7 +414,7 @@ function CreateModal({
                       role="radio"
                       aria-checked={destination === value}
                       onClick={() => setDestination(value)}
-                      className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium ${destination === value ? "border-indigo-600 bg-indigo-600 text-white" : "border-stone-200 text-stone-700 hover:border-indigo-300 hover:bg-indigo-50 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"}`}
+                      className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium ${destination === value ? "border-blue-600 bg-blue-600 text-white" : "border-stone-200 text-stone-700 hover:border-blue-300 hover:bg-blue-50 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"}`}
                     >
                       <Icon size={14} />
                       {label}
@@ -433,7 +433,7 @@ function CreateModal({
                 value={listName}
                 onChange={(event) => setListName(event.target.value)}
                 placeholder="Enter list name..."
-                className="w-full rounded-xl border border-stone-200 bg-white px-4 py-4 text-xl font-semibold text-stone-900 outline-none placeholder:font-normal placeholder:text-stone-400 focus:border-indigo-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
+                className="w-full rounded-xl border border-stone-200 bg-white px-4 py-4 text-xl font-semibold text-stone-900 outline-none placeholder:font-normal placeholder:text-stone-400 focus:border-blue-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
               />
 
               <div className="rounded-2xl border border-stone-200 bg-white p-4 dark:border-stone-700 dark:bg-stone-800">
@@ -479,7 +479,7 @@ function CreateModal({
                       if (event.key === "Enter") addListTask();
                     }}
                     placeholder="Type a task name..."
-                    className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 outline-none placeholder:text-stone-400 focus:border-indigo-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
+                    className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 outline-none placeholder:text-stone-400 focus:border-blue-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
                   />
 
                   <TaskSettings
@@ -492,7 +492,7 @@ function CreateModal({
                     type="button"
                     onClick={addListTask}
                     disabled={!newListTask.title.trim()}
-                    className="mt-2 rounded-lg bg-indigo-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="mt-2 rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Add task to list
                   </button>
@@ -510,7 +510,7 @@ function CreateModal({
                   setProjectName(event.target.value)
                 }
                 placeholder="Enter project name..."
-                className="w-full rounded-xl border border-stone-200 bg-white px-4 py-4 text-xl font-semibold text-stone-900 outline-none placeholder:font-normal placeholder:text-stone-400 focus:border-indigo-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
+                className="w-full rounded-xl border border-stone-200 bg-white px-4 py-4 text-xl font-semibold text-stone-900 outline-none placeholder:font-normal placeholder:text-stone-400 focus:border-blue-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
               />
 
               <textarea
@@ -566,7 +566,7 @@ function CreateModal({
                       if (event.key === "Enter") addProjectTask();
                     }}
                     placeholder="Type a task name..."
-                    className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 outline-none placeholder:text-stone-400 focus:border-indigo-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
+                    className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 outline-none placeholder:text-stone-400 focus:border-blue-500 dark:border-stone-700 dark:bg-stone-800 dark:text-white"
                   />
 
                   <TaskSettings
@@ -579,7 +579,7 @@ function CreateModal({
                     type="button"
                     onClick={addProjectTask}
                     disabled={!newProjectTask.title.trim()}
-                    className="mt-2 rounded-lg bg-indigo-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="mt-2 rounded-lg bg-blue-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Add task to project
                   </button>
@@ -621,7 +621,7 @@ function CreateModal({
                 if (activeTab === "list") submitList();
                 if (activeTab === "project") submitProject();
               }}
-              className="rounded-xl bg-indigo-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Create {activeTab}
             </button>

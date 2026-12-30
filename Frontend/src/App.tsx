@@ -57,7 +57,7 @@ function AccountMenu({
     useState(false);
 
   const menuItemStyles =
-    "flex w-full items-center justify-between rounded-lg px-3 py-3 text-sm text-stone-700 transition-colors hover:bg-indigo-50 hover:text-indigo-700 dark:text-stone-200 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300";
+    "flex w-full items-center justify-between rounded-lg px-3 py-3 text-sm text-stone-700 transition-colors hover:bg-blue-50 hover:text-blue-700 dark:text-stone-200 dark:hover:bg-blue-950/40 dark:hover:text-blue-300";
 
   return (
     <>
@@ -67,7 +67,7 @@ function AccountMenu({
           onClick={() => setIsOpen((current) => !current)}
           aria-label="Account menu"
           aria-expanded={isOpen}
-          className="rounded-full border border-stone-200 bg-white p-2 text-stone-700 shadow-sm transition-colors hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-indigo-700 dark:hover:bg-indigo-950/40"
+          className="rounded-full border border-stone-200 bg-white p-2 text-stone-700 shadow-sm transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-blue-700 dark:hover:bg-blue-950/40"
         >
           <UserCircle size={24} />
         </button>
@@ -107,7 +107,7 @@ function AccountMenu({
                     setIsOpen(false);
                     setShowAppearance(false);
                   }}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-stone-700 hover:bg-indigo-50 dark:text-stone-200 dark:hover:bg-indigo-950/40"
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-stone-700 hover:bg-blue-50 dark:text-stone-200 dark:hover:bg-blue-950/40"
                 >
                   <Sun size={16} />
                   Light
@@ -123,7 +123,7 @@ function AccountMenu({
                     setIsOpen(false);
                     setShowAppearance(false);
                   }}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-stone-700 hover:bg-indigo-50 dark:text-stone-200 dark:hover:bg-indigo-950/40"
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-stone-700 hover:bg-blue-50 dark:text-stone-200 dark:hover:bg-blue-950/40"
                 >
                   <Moon size={16} />
                   Dark
@@ -174,7 +174,7 @@ function AccountMenu({
               <button
                 type="button"
                 onClick={onLogout}
-                className="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-600 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+                className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 dark:bg-blue-500 dark:hover:bg-blue-400"
               >
                 Yes
               </button>
@@ -355,13 +355,13 @@ function AppShell({
       />
 
       {/* Persistent create button */}
-      <div className="fixed bottom-5 right-3 z-40">
+      <div className="fixed bottom-5 right-3 z-40 transition-transform hover:scale-110 hover:rotate-90 lg:bottom-6 lg:right-3">
         <button
           type="button"
           onClick={() => openCreateModal()}
           aria-label="Create new"
           aria-expanded={isCreateModalOpen}
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-indigo-700 text-white shadow-lg shadow-indigo-900/20 transition-all duration-200 hover:scale-105 hover:bg-indigo-600 hover:shadow-xl active:scale-95 dark:bg-indigo-500 dark:text-white dark:hover:bg-indigo-400"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-700 text-white shadow-lg shadow-blue-900/20 transition-all duration-200 hover:scale-105 hover:bg-blue-600 hover:shadow-xl active:scale-95 dark:bg-blue-500 dark:text-white dark:hover:bg-blue-400"
         >
           {isCreateModalOpen ? <X size={24} /> : <Plus size={26} />}
         </button>

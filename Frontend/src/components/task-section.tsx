@@ -1,8 +1,10 @@
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { Plus, Trash2, X, Check, Flag, ChevronDown } from "lucide-react";
 
 import type { Task, TaskPriority } from "../types/task";
+import { celebrate } from "../utils/celebrate";
 import DateTimePicker from "./date-time-picker";
 import { useAppData } from "../services/app-data-hooks";
 import {
@@ -13,6 +15,8 @@ import {
 
 interface TaskSectionProps {
   quickAdd?: boolean;
+  openCompleted?: boolean;
+  keepOrder?: boolean;
   listId?: string | null;
   projectId?: string | null;
   taskIds?: string[];
@@ -29,6 +33,8 @@ interface TaskSectionProps {
 
 function TaskSection({
   quickAdd,
+  openCompleted,
+  keepOrder,
   listId = null,
   projectId = null,
   taskIds,
@@ -49,9 +55,10 @@ function TaskSection({
   const [reminder, setReminder] = useState("");
   const [deadline, setDeadline] = useState("");
   const [quickTitle, setQuickTitle] = useState("");
+  const [confirmAll, setConfirmAll] = useState(false);
   const [completingId, setCompletingId] = useState<string | null>(null);
   const [showPriority, setShowPriority] = useState(false);
-  const [showCompleted, setShowCompleted] = useState(false);
+  const [showCompleted, setShowCompleted] = useState(!!openCompleted);
   const [dateError, setDateError] = useState("");
   const [now] = useState(() => Date.now());
 
@@ -122,7 +129,9 @@ function TaskSection({
   const rank = { High: 0, Medium: 1, Low: 2, "No Priority": 3 };
   const time = (task: Task) =>
     task.deadline ? new Date(task.deadline).getTime() : Number.MAX_SAFE_INTEGER;
-  filteredTasks.sort(
+  if (keepOrder && taskIds) {
+    filteredTasks.sort((a, b) => taskIds.indexOf(a.id) - taskIds.indexOf(b.id));
+  } else filteredTasks.sort(
     (a, b) => rank[a.priority] - rank[b.priority] || time(a) - time(b)
   );
 
@@ -135,7 +144,7 @@ function TaskSection({
   );
 
   const inputStyles =
-    "w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base text-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-indigo-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-indigo-400";
+    "w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-base text-stone-900 outline-none transition-colors placeholder:text-stone-400 focus:border-blue-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-blue-400";
 
   const labelStyles =
     "mb-2 block text-sm font-medium text-stone-700 dark:text-stone-300";
@@ -246,6 +255,9 @@ function TaskSection({
     const completed = task.status === "Todo";
     if (completed && completingId !== task.id) {
       setCompletingId(task.id);
+      const today = new Date().toDateString();
+      const dueToday = (t: Task) => !!t.deadline && new Date(t.deadline).toDateString() === today;
+      if (dueToday(task) && !tasks.some((t) => t.id !== task.id && t.status === "Todo" && dueToday(t))) celebrate();
       window.setTimeout(() => {
         completeTask(task, true);
         setCompletingId(null);
@@ -266,9 +278,7 @@ function TaskSection({
   }
 
   function removeTask(task: Task) {
-    if (window.confirm(`Delete "${task.title}"?`)) {
       deleteTask(task.id);
-    }
   }
 
   function renderTask(task: Task) {
@@ -286,7 +296,7 @@ function TaskSection({
             openEditForm(task);
           }
         }}
-        className="group flex cursor-pointer items-start gap-3 border-b border-stone-200/80 px-2 py-3 transition-colors hover:bg-indigo-50/50 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:border-stone-700 dark:hover:bg-stone-800/60"
+        className="group flex cursor-pointer items-start gap-3 border-b border-stone-200/80 px-2 py-3 transition-colors hover:bg-blue-50/50 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-stone-700 dark:hover:bg-stone-800/60"
       >
         <button
           type="button"
@@ -305,8 +315,8 @@ function TaskSection({
               : task.priority === "Medium"
                 ? "border-2 border-amber-500 hover:bg-amber-50"
                 : task.priority === "Low"
-                  ? "border-2 border-indigo-500 hover:bg-indigo-50"
-                  : "border-stone-400 hover:border-indigo-500"
+                  ? "border-2 border-blue-500 hover:bg-blue-50"
+                  : "border-stone-400 hover:border-blue-500"
           }`}
         >
           {(isCompleted || completingId === task.id) && <Check size={15} className="tick-draw" />}
@@ -330,7 +340,7 @@ function TaskSection({
           )}
 
           <div className="mt-1 flex flex-wrap gap-2 text-xs empty:hidden">
-            {task.priority !== "No Priority" && <span className="rounded-lg bg-indigo-50 px-2.5 py-1 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300">
+            {task.priority !== "No Priority" && <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
               {task.priority}
             </span>}
 
@@ -342,13 +352,13 @@ function TaskSection({
                     : "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300"
                 }`}
               >
-                Deadline: {new Date(task.deadline).toLocaleString()}
+                Deadline: {new Date(task.deadline).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })}
               </span>
             )}
 
             {task.reminder && (
               <span className="rounded-lg bg-stone-100 px-2.5 py-1 text-stone-600 dark:bg-stone-800 dark:text-stone-300">
-                Reminder: {new Date(task.reminder).toLocaleString()}
+                Reminder: {new Date(task.reminder).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })}
               </span>
             )}
           </div>
@@ -372,11 +382,11 @@ function TaskSection({
   return (
     <div className="space-y-5">
       {showCreateButton && (
-        quickAdd ? (<input aria-label="Add a task" value={quickTitle} maxLength={200} placeholder="+ Add a task, press Enter" onChange={(event) => setQuickTitle(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") addQuickTask(); }} className="w-full border-b border-stone-200 bg-transparent px-2 py-2 font-semibold outline-none placeholder:text-indigo-600 focus:border-indigo-500 dark:border-stone-700" />) : (
+        quickAdd ? (<input aria-label="Add a task" value={quickTitle} maxLength={200} placeholder="+ Add a task, press Enter." onChange={(event) => setQuickTitle(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") addQuickTask(); }} className="w-full border-b border-stone-200 bg-transparent px-2 py-2 font-semibold outline-none placeholder:text-blue-600 focus:border-blue-500 dark:border-stone-700" />) : (
 <button
           type="button"
           onClick={openCreateForm}
-          className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-indigo-600 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-slate-800"
+          className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-slate-800"
         >
           <Plus size={18} />
           Add Task
@@ -389,7 +399,7 @@ function TaskSection({
 
         {todoTasks.length === 0 && (
           <p className="py-4 text-sm text-stone-400 dark:text-stone-500">
-            No pending tasks.
+            All clear! Enjoy your break.
           </p>
         )}
       </div>
@@ -399,23 +409,21 @@ function TaskSection({
           <button
             type="button"
             onClick={() => setShowCompleted((current) => !current)}
-            className="text-sm font-medium text-stone-600 hover:text-indigo-600 dark:text-stone-400"
+            className="text-sm font-medium text-stone-600 hover:text-blue-600 dark:text-stone-400"
           >
             {showCompleted ? "Hide" : "Show"} Completed (
             {completedTasks.length})
           </button>
 
+          {showCompleted && (
           <button
             type="button"
-            onClick={() => {
-              if (window.confirm(`Permanently delete ${completedTasks.length} completed task(s) shown here?`)) {
-                completedTasks.forEach((task) => void deleteTask(task.id));
-              }
-            }}
+            onClick={() => { setConfirmAll(true); }}
             className="ml-4 rounded-lg px-2 py-1 text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
           >
             Delete all
           </button>
+          )}
 
           {showCompleted && (
             <div className="mt-2">
@@ -470,11 +478,11 @@ function TaskSection({
                   type="button"
                   onClick={() => setShowPriority((current) => !current)}
                   aria-expanded={showPriority}
-                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-stone-600 hover:bg-indigo-50 hover:text-indigo-700 dark:text-stone-300 dark:hover:bg-stone-800"
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-stone-600 hover:bg-blue-50 hover:text-blue-700 dark:text-stone-300 dark:hover:bg-stone-800"
                 >
                   <Flag size={18} />
                   <span className="flex-1">Priority</span>
-                  <span className="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300">{priority}</span>
+                  <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">{priority}</span>
                   <ChevronDown size={16} className={showPriority ? "rotate-180" : ""} />
                 </button>
                 {showPriority && (
@@ -488,7 +496,7 @@ function TaskSection({
                       onClick={() => { setPriority(item); setShowPriority(false); }}
                       className={`rounded-xl border px-3 py-3 text-sm font-medium ${
                         priority === item
-                          ? "border-indigo-600 bg-indigo-600 text-white"
+                          ? "border-blue-600 bg-blue-600 text-white"
                           : "border-stone-200 text-stone-700 dark:border-stone-700 dark:text-stone-300"
                       }`}
                     >
@@ -529,13 +537,26 @@ function TaskSection({
                 type="button"
                 onClick={saveTask}
                 disabled={!title.trim()}
-                className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-40"
+                className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-40"
               >
                 {editingTask ? "Save Changes" : "Create Task"}
               </button>
             </div>
           </div>
         </div>
+      )}
+      {confirmAll && createPortal(
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/40 p-4">
+          <div role="alertdialog" aria-label="Delete all completed tasks" className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl dark:bg-stone-900">
+            <h4 className="text-xl font-extrabold">Are you sure?</h4>
+            <p className="mt-2 text-stone-500">Your completed tasks will be permanently deleted.</p>
+            <div className="mt-5 flex justify-center gap-3">
+              <button type="button" autoFocus onClick={() => setConfirmAll(false)} className="rounded-full border border-stone-300 px-5 py-2 font-bold dark:border-stone-600">Cancel</button>
+              <button type="button" onClick={() => { completedTasks.forEach((task) => void deleteTask(task.id)); setConfirmAll(false); }} className="rounded-full bg-red-500 px-5 py-2 font-bold text-white">Delete all</button>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
     </div>
   );

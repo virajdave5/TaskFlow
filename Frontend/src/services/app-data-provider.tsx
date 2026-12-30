@@ -205,7 +205,7 @@ export function AppDataProvider({
         `/api/task-lists/${updated.id}`,
         {
           method: "PUT",
-          body: JSON.stringify({ name: updated.name }),
+          body: JSON.stringify({ name: updated.name, isCompleted: updated.isCompleted ?? false }),
         }
       );
 
@@ -310,25 +310,47 @@ export function AppDataProvider({
     }
   };
 
+  // Deletions wait 5 seconds so they can be undone.
+  const [pending, setPending] = useState<{ id: string; timer: number }[]>([]);
+  const hidden = new Set(pending.map((p) => p.id));
+
+  const later = (commit: (id: string) => Promise<void>) => async (id: string) => {
+    const timer = window.setTimeout(() => {
+      void commit(id).finally(() => setPending((current) => current.filter((p) => p.id !== id)));
+    }, 5000);
+    setPending((current) => [...current, { id, timer }]);
+  };
+
+  const undo = () => {
+    pending.forEach((p) => window.clearTimeout(p.timer));
+    setPending([]);
+  };
+
   return (
     <AppDataContext.Provider
       value={{
-        projects,
-        lists,
-        tasks,
+        projects: projects.filter((p) => !hidden.has(p.id)),
+        lists: lists.filter((l) => !hidden.has(l.id)),
+        tasks: tasks.filter((t) => !hidden.has(t.id)),
         refreshData,
         addProject,
         updateProject,
-        deleteProject,
+        deleteProject: later(deleteProject),
         addList,
         updateList,
-        deleteList,
+        deleteList: later(deleteList),
         addTask,
         updateTask,
-        deleteTask,
+        deleteTask: later(deleteTask),
       }}
     >
       {children}
+      {pending.length > 0 && (
+        <div role="status" className="fixed bottom-6 left-1/2 z-[90] flex -translate-x-1/2 items-center gap-4 rounded-full bg-stone-900 px-5 py-3 text-sm font-bold text-white shadow-xl">
+          {pending.length === 1 ? "Deleted" : `${pending.length} deleted`}
+          <button type="button" onClick={undo} className="text-amber-300">Undo</button>
+        </div>
+      )}
     </AppDataContext.Provider>
   );
 }

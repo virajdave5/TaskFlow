@@ -1,4 +1,5 @@
 
+import CompletedGroup from "../components/completed-group";
 import { useState } from "react";
 import { FolderOpen, Plus } from "lucide-react";
 
@@ -34,13 +35,7 @@ function ListsPage({ onCreateOpen }: ListsPageProps) {
     const list = lists.find((item) => item.id === listId);
     if (!list) return;
 
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${list.name}"? Its tasks will be kept.`
-    );
-
-    if (confirmed) {
-      deleteList(listId);
-    }
+    deleteList(listId);
   }
 
   return (
@@ -59,7 +54,7 @@ function ListsPage({ onCreateOpen }: ListsPageProps) {
         <button
           type="button"
           onClick={() => onCreateOpen?.({ tab: "list" })}
-          className="flex items-center gap-2 rounded-xl bg-indigo-700 px-5 py-3 text-base font-medium text-white transition-all duration-200 hover:bg-indigo-600 active:scale-95 dark:bg-indigo-400 dark:text-slate-950 dark:hover:bg-indigo-300"
+          className="flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-base font-medium text-white transition-all duration-200 hover:bg-blue-600 active:scale-95 dark:bg-blue-400 dark:text-slate-950 dark:hover:bg-blue-300"
         >
           <Plus size={19} />
           New List
@@ -87,7 +82,7 @@ function ListsPage({ onCreateOpen }: ListsPageProps) {
           <button
             type="button"
             onClick={() => onCreateOpen?.({ tab: "list" })}
-            className="mt-6 flex items-center gap-2 rounded-xl bg-indigo-700 px-5 py-3 text-base font-medium text-white transition-colors hover:bg-indigo-600 dark:bg-indigo-400 dark:text-slate-950 dark:hover:bg-indigo-300"
+            className="mt-6 flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-base font-medium text-white transition-colors hover:bg-blue-600 dark:bg-blue-400 dark:text-slate-950 dark:hover:bg-blue-300"
           >
             <Plus size={18} />
             Create List
@@ -95,7 +90,7 @@ function ListsPage({ onCreateOpen }: ListsPageProps) {
         </div>
       ) : (
         <div className="space-y-5">
-          {lists.map((list) => {
+          {lists.filter((list) => !list.isCompleted).map((list) => {
             const taskCount = tasks.filter(
               (task) => task.listId === list.id && task.status === "Todo"
             ).length;
@@ -125,6 +120,7 @@ function ListsPage({ onCreateOpen }: ListsPageProps) {
           onCancel={() => setEditingList(null)}
         />
       )}
+      <CompletedGroup kind="list" />
     </section>
   );
 }
