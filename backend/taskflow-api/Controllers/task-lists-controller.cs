@@ -68,6 +68,7 @@ public class TaskListsController : ControllerBase
             return NotFound();
 
         list.Name = request.Name.Trim();
+        list.IsCompleted = request.IsCompleted;
         list.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
